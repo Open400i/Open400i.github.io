@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Open400i — an independent, open-source AS/400-inspired operating environment.">
+<title>Open400i — The Mainframe Is Back</title><link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="home-page">
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="logo-link" href="index.html" aria-label="Open400i home"><img src="assets/open400i-logo.png" alt="Open400i logo"></a>
+    <div class="masthead-tag">AN OPEN-SOURCE<br>AS/400-INSPIRED<br>OPERATING<br>ENVIRONMENT</div>
+  </div>
+</header>
+<nav class="top-nav">
+  <a class="active" href="index.html">HOME</a><a href="#about">ABOUT</a><a href="#features">FEATURES</a>
+  <a href="docs/architecture.html">ARCHITECTURE</a><a href="docs/">DOCUMENTATION</a>
+  <a href="docs/getting-started.html">DOWNLOAD</a><a href="docs/roadmap.html">ROADMAP</a>
+  <a href="https://github.com/open400i" target="_blank" rel="noreferrer">◉ GITHUB ↗</a>
+</nav>
+<div class="home-layout">
+  <aside class="home-sidebar">
+    <h2>▱ DOCUMENTATION</h2>
+    <a href="docs/">▸ Overview</a><a href="docs/getting-started.html">▸ Getting Started</a>
+    <a href="docs/build.html">▸ Building Open400i</a><a href="docs/qemu.html">▸ Running in QEMU</a>
+    <a href="docs/architecture.html">▸ System Architecture</a><a href="docs/concepts.html">▸ Core Concepts</a>
+    <div class="sub-links"><a href="docs/concepts.html#objects">› Objects</a><a href="docs/concepts.html#libraries">› Libraries</a><a href="docs/concepts.html#jobs">› Jobs</a><a href="docs/concepts.html#commands">› CL Commands</a><a href="docs/concepts.html#database">› Database</a><a href="docs/concepts.html#rpg">› RPG</a></div>
+    <a href="docs/reference.html">▸ Developer Guide</a><a href="docs/reference.html">▸ Reference</a>
+    <div class="sub-links"><a href="docs/reference.html">› CL Reference</a><a href="docs/reference.html">› System APIs</a><a href="docs/reference.html">› File Formats</a></div>
+  </aside>
+  <main class="home-main">
+    <section class="home-hero" id="about">
+      <div class="hero-message"><h1>THE MAINFRAME IS BACK</h1>
+        <p>Open400i is an independent, open-source operating environment<br class="desktop-only"> inspired by IBM AS/400 and IBM i.</p>
+        <div class="home-buttons"><a class="neon-button pink" href="docs/getting-started.html">›_ GET STARTED</a><a class="neon-button cyan" href="docs/">▱ READ THE DOCS</a><a class="neon-button green" href="https://github.com/open400i" target="_blank" rel="noreferrer">◉ VIEW ON GITHUB</a></div>
+      </div>
+      <div class="console-window"><div class="console-head"><b>OPEN400i</b><span>Main Menu</span><b>System: OPEN400i</b></div>
+        <pre>Select one of the following:
+
+    1. User tasks
+    2. Office tasks
+    3. Library management
+    4. Database tasks
+    5. Development tools
+    6. System administration
+
+   90. Sign off
+
+Selection or command
+<span>==&gt; _</span>
+────────────────────────────────
+F3=Exit     F12=Cancel</pre>
+      </div>
+    </section>
+    <section class="feature-strip" id="features">
+      <article><b class="feature-icon">⬡</b><h3>OBJECT-BASED OS</h3><p>The AS/400 object model</p></article>
+      <article><b class="feature-icon">▱</b><h3>CL INTERPRETER</h3><p>Run and automate tasks</p></article>
+      <article><b class="feature-icon">▤</b><h3>INTEGRATED DB</h3><p>Relational database<br>(SQL)</p></article>
+      <article><b class="feature-icon">&lt;/&gt;</b><h3>RPG SUPPORT</h3><p>Build traditional<br>business applications</p></article>
+      <article><b class="feature-icon">▣</b><h3>5250 INTERFACE</h3><p>Classic green-screen<br>experience</p></article>
+      <article><b class="feature-icon">⚙</b><h3>QEMU READY</h3><p>Run on modern hardware<br>with QEMU</p></article>
+    </section>
+    <section class="bottom-panels">
+      <article class="dashboard-panel">
+        <h2>ϟ QUICK START</h2><p>Build and run Open400i on Ubuntu with QEMU.</p>
+        <pre class="code-panel"><span>$ git clone https://github.com/open400i/open400i.git</span>
+<span>$ cd open400i</span>
+<span>$ make</span>
+<span>$ make run-qemu</span></pre>
+        <a class="panel-link" href="docs/getting-started.html">Full setup instructions →</a>
+      </article>
+      <article class="dashboard-panel">
+        <h2>▥ PROJECT STATUS</h2>
+        <div class="status-row"><span>Boot &amp; kernel</span><i><b style="width:60%"></b></i><em>In progress</em></div>
+        <div class="status-row"><span>Object system</span><i><b style="width:35%"></b></i><em>Planned</em></div>
+        <div class="status-row"><span>CL interpreter</span><i><b style="width:30%"></b></i><em>Planned</em></div>
+        <div class="status-row"><span>Database (SQL)</span><i><b style="width:20%"></b></i><em>Planned</em></div>
+        <div class="status-row"><span>RPG support</span><i><b style="width:10%"></b></i><em>Research</em></div>
+        <div class="status-row"><span>5250 interface</span><i><b style="width:25%"></b></i><em>Planned</em></div>
+        <p class="status-note">Indicative roadmap visualization, not measured completion percentages.</p>
+        <a class="panel-link" href="docs/roadmap.html">See project roadmap →</a>
+      </article>
+    </section>
+  </main>
+</div>
+<footer class="site-footer"><span>Open400i — An independent, open-source AS/400-inspired operating environment.</span><span>POWER8 <b>|</b> PPC64 (Big-Endian) <b>|</b> QEMU <b>|</b> Open Source</span></footer>
+<p class="legal-note">Open400i is an independent community project and is not affiliated with, endorsed by, or sponsored by IBM. Feature descriptions may include planned work.</p>
+</body></html>
