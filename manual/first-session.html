@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Tutorial: your first session — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a class="selected" aria-current="page" href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 3</p><h1>Tutorial: your first session</h1>
+<p class="lead">A guided first hour. You will use the menus, create a library and objects, look at them, send yourself a message and sign off. Allow about 20 minutes.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#step-1">Sign on</a><a href="#step-2">Explore the menus</a><a href="#step-3">Create a library</a><a href="#step-4">Create objects</a><a href="#step-5">Share an object</a><a href="#step-6">Send a message</a><a href="#step-7">Run a batch job</a><a href="#step-8">Sign off</a></nav>
+<h2 id="step-1">Step 1: Sign on</h2>
+<p>Start Open400i (<a href="starting.html">chapter 2</a>) and sign on as <code>STUDENT</code>. If this is the first time, choose a password.</p>
+<h2 id="step-2">Step 2: Explore the menus</h2>
+<ol class="steps"><li>Type <code>MENU</code> and press Enter. The main menu appears.</li><li>Type <code>6</code> and press Enter to open <b>System status and network</b>.</li><li>Type <code>1</code> to display the system status, then press Enter to continue.</li><li>Press <b>F12</b> to go back to the main menu.</li><li>Press <b>F3</b> to leave the menus for the <code>Open400i&gt;</code> prompt.</li></ol>
+<div class="callout"><b>Tip:</b> On the serial console, F3 is the terminal's F3 key (or ESC O R). Everything in this tutorial also works by typing the commands directly.</div>
+<h2 id="step-3">Step 3: Create a library</h2>
+<p>A library is a named group of objects that you own.</p>
+<pre><code>Open400i&gt; CRTLIB DEMO
+Open400i&gt; WRKLIB</code></pre>
+<p><code>WRKLIB</code> lists your libraries; <code>DEMO</code> is there with you as owner.</p>
+<h2 id="step-4">Step 4: Create objects</h2>
+<p>An object holds a value. Create one, add a second line, and read it back:</p>
+<pre><code>Open400i&gt; CRTOBJ DEMO/NOTE Remember to try SQL.
+Open400i&gt; ADDLINE DEMO/NOTE And the RPG compiler.
+Open400i&gt; DSPOBJ DEMO/NOTE
+Open400i&gt; WRKOBJ</code></pre>
+<p><code>WRKOBJ</code> lists every object you can read, with its owner and size. On a 5250 screen, main menu option 1 then 2 shows the same list as a work-with screen where you can type <code>5</code> next to an object to display it, or <code>4</code> to delete it.</p>
+<h2 id="step-5">Step 5: Share an object</h2>
+<p>Other profiles cannot read your objects until you allow it:</p>
+<pre><code>Open400i&gt; GRTOBJAUT DEMO/NOTE *GROUP *USE
+Open400i&gt; DSPOBJAUT DEMO/NOTE</code></pre>
+<p>Now <code>GUEST</code>, who is in your group, can read <code>DEMO/NOTE</code>. <code>RVKOBJAUT DEMO/NOTE *GROUP</code> takes the access back. See <a href="security.html">chapter 6</a> for all the options.</p>
+<h2 id="step-6">Step 6: Send a message</h2>
+<pre><code>Open400i&gt; SNDMSG TOUSR(GUEST) Have a look at DEMO/NOTE.
+Open400i&gt; SNDMSG TOUSR(STUDENT) A note to myself.
+Open400i&gt; DSPMSG</code></pre>
+<p><code>DSPMSG</code> shows your messages and marks them read. When <code>GUEST</code> signs on, Open400i says a new message is waiting; on a 5250 emulator, the message-waiting light comes on.</p>
+<h2 id="step-7">Step 7: Run a batch job</h2>
+<p>Put commands in an object, separated by <code>;</code>, and run them as a job:</p>
+<pre><code>Open400i&gt; CRTOBJ DEMO/BUILD CRTLIB WORK; CRTOBJ WORK/A hello; DSPOBJ WORK/A
+Open400i&gt; SBMJOB SCRIPT DEMO/BUILD
+Open400i&gt; RUNJOB
+Open400i&gt; WRKJOBH
+Open400i&gt; DSPJOB</code></pre>
+<p><code>RUNJOB</code> runs the queued job. Each step is echoed with <code>&gt;</code> and kept in the job log, which <code>DSPJOB</code> shows, even after a reboot. When a submitted job ends, a message tells you its exit status.</p>
+<h2 id="step-8">Step 8: Sign off</h2>
+<p>Type <code>SIGNOFF</code>, then press Ctrl-A and X to leave QEMU. Next time you boot, <code>DEMO</code>, <code>WORK</code> and your messages are still there.</p>
+<div class="callout"><b>Where next?</b> Try the database tutorial in <a href="database.html#tutorial-a-small-shop-database">chapter 7</a>, or write your first program in <a href="c.html">C</a>, <a href="cobol.html">COBOL</a> or <a href="rpg.html">RPG</a>.</div>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="starting.html">← 2. Starting and signing on</a><a class="next" href="menus.html">4. Menus and screens →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

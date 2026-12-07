@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Stream files and the editor — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a class="selected" aria-current="page" href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 11</p><h1>Stream files and the editor</h1>
+<p class="lead">Byte files for source code, data and compiled programs, and the EDTSTMF line editor.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#stream-files">Stream files</a><a href="#the-edtstmf-line-editor">The EDTSTMF line editor</a></nav><h2 id="stream-files">Stream files</h2>
+<p>Objects hold at most 64 KiB, so source files and compiled programs live in
+<strong>stream files</strong>: byte files of up to 32 MiB with names such as <code>hello.c</code> or
+<code>src/demo.c</code>, in their own area of the disk (244 MiB, up to 120 files; see
+<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/storage-formats.md">storage formats</a>). A stream file belongs to the
+profile that wrote it, and only that profile may read, replace or delete it.
+Files seeded by the host tools belong to the system: everyone may read them,
+and nobody may change them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WRKSTMF</code></td>
+<td>Lists the stream files you can read, with size and owner</td>
+</tr>
+<tr>
+<td><code>DSPSTMF name</code></td>
+<td>Shows a stream file</td>
+</tr>
+<tr>
+<td><code>EDTSTMF name</code></td>
+<td>A line editor: <code>L</code> lists, <code>A</code> adds lines, <code>I n</code> inserts, <code>R n</code> replaces, <code>D n m</code> deletes, <code>S</code> saves, <code>X</code> saves and leaves, <code>Q</code> leaves</td>
+</tr>
+<tr>
+<td><code>DLTSTMF name</code></td>
+<td>Deletes a stream file</td>
+</tr>
+<tr>
+<td><code>CRTBNDC PGM(name) SRCSTMF(file)</code></td>
+<td>Compiles C source into the program <code>NAME.PGM</code></td>
+</tr>
+<tr>
+<td><code>CRTBNDCBL PGM(name) SRCSTMF(file)</code></td>
+<td>Compiles COBOL source into the program <code>NAME.PGM</code></td>
+</tr>
+<tr>
+<td><code>CRTBNDRPG PGM(name) SRCSTMF(file)</code></td>
+<td>Compiles RPG source into the program <code>NAME.PGM</code></td>
+</tr>
+<tr>
+<td><code>CALL name</code></td>
+<td>Runs <code>NAME.PGM</code> when <code>name</code> is not a catalog program</td>
+</tr>
+</tbody>
+</table></div>
+<p>Programs use stream files through the C library (<code>fopen</code>) or the
+FILE_READ, FILE_WRITE, FILE_DELETE and FILE_LIST system calls
+(<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/mi-abi-v1.md">MI ABI</a>). To put files on a new disk from the host, give
+<code>tools/seed_qemu_disk.py</code> one <code>--file NAME=PATH</code> per file; to copy one out of
+a disk image, use <code>python3 tools/stream_files.py IMAGE get NAME OUTPUT</code>.</p>
+<p>The disk is now 256 MiB (64 MiB on 2026-12-06, 12 MiB before; the image is a
+sparse file). <code>make run</code> grows an older run disk to 256 MiB and keeps
+everything on it; a 64 MiB disk still works, with less room for stream files.</p><h2 id="the-edtstmf-line-editor">The EDTSTMF line editor</h2>
+<p><code>EDTSTMF name</code> opens a stream file for editing, or starts a new one, and shows the <code>EDTSTMF&gt;</code> prompt. Enter <code>H</code> for this list:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>L [n]</code></td>
+<td>List 20 lines from line n (default 1)</td>
+</tr>
+<tr>
+<td><code>A</code></td>
+<td>Add lines at the end</td>
+</tr>
+<tr>
+<td><code>I n</code></td>
+<td>Insert lines before line n</td>
+</tr>
+<tr>
+<td><code>R n</code></td>
+<td>Replace line n with the next line you type</td>
+</tr>
+<tr>
+<td><code>D n [m]</code></td>
+<td>Delete line n, or lines n to m</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>Save</td>
+</tr>
+<tr>
+<td><code>X</code></td>
+<td>Save and leave</td>
+</tr>
+<tr>
+<td><code>Q</code></td>
+<td>Leave without saving</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>A</code> and <code>I</code> show <code>Input&gt;</code> for each line; <strong>a line with only a <code>.</code> ends the input</strong> The editor holds up to 64 KiB.</p>
+<pre><code class="language-text">Open400i&gt; EDTSTMF notes.txt
+EDTSTMF&gt; A
+Input&gt; First line
+Input&gt; Second line
+Input&gt; .
+EDTSTMF&gt; L
+EDTSTMF&gt; X
+Open400i&gt; DSPSTMF notes.txt
+</code></pre>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="network.html">← 10. Network and remote console</a><a class="next" href="c.html">12. C programming →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

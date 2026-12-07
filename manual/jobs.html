@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Jobs and command scripts — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a class="selected" aria-current="page" href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 9</p><h1>Jobs and command scripts</h1>
+<p class="lead">Submit work to the job queue, run it, read its log, and write command scripts with variables, conditions and loops.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#quick-reference">Quick reference</a><a href="#command-script-jobs">Command-script jobs</a></nav><h2 id="quick-reference">Quick reference</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>To</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queue a catalog program</td>
+<td><code>SBMJOB name|number [TIMLMT(seconds)]</code></td>
+</tr>
+<tr>
+<td>Queue a script</td>
+<td><code>SBMJOB SCRIPT lib/name</code></td>
+</tr>
+<tr>
+<td>Run the next ready job</td>
+<td><code>RUNJOB</code></td>
+</tr>
+<tr>
+<td>Run every ready job</td>
+<td><code>RUNJOB *ALL</code>, or <code>RUNJOB *ALL MAXACT(n)</code> to run up to 4 scripts side by side</td>
+</tr>
+<tr>
+<td>See the queue</td>
+<td><code>WRKJOBQ</code></td>
+</tr>
+<tr>
+<td>Hold, release, end a queued job</td>
+<td><code>HLDJOB id</code>, <code>RLSJOB id</code>, <code>ENDJOB id</code></td>
+</tr>
+<tr>
+<td>See finished jobs and their logs</td>
+<td><code>WRKJOBH</code>, <code>DSPJOB [id]</code></td>
+</tr>
+<tr>
+<td>Run a program now</td>
+<td><code>CALL name [PARM(a 'b c')]</code></td>
+</tr>
+</tbody>
+</table></div><h2 id="command-script-jobs">Command-script jobs</h2>
+<p>A job can also be a short command script instead of a catalog program. Store
+the commands in an object, separated by <code>;</code>, then submit it:</p>
+<pre><code>CRTLIB DEMO
+CRTOBJ DEMO/BUILD SNDMSG go; CRTLIB WORK; CRTOBJ WORK/A hello; DSPOBJ WORK/A
+SBMJOB SCRIPT DEMO/BUILD
+RUNJOB
+DSPJOB
+</code></pre>
+<p><code>RUNJOB</code> runs the script as the submitting profile. Each command is echoed
+with <code>&gt;</code> and its output goes to the job log, so <code>DSPJOB</code> shows the whole run
+after a reboot. Scripts may use <code>CRTLIB</code>, <code>CRTOBJ</code>, <code>ADDLINE</code>, <code>DSPOBJ</code>, <code>DLTOBJ</code>,
+<code>DLTLIB</code>, <code>CHGOBJOWN</code>, <code>WRKOBJ</code>, <code>WRKLIB</code>, <code>SNDMSG text</code> (prints the text),
+<code>SBMJOB SCRIPT library/name</code> or <code>SBMJOB program</code> (queues a follow-up job that
+runs at a later <code>RUNJOB</code>), and
+<code>CALL program</code>, which runs a catalog program as a step of the same job (its
+output lands in the script's log; it gets no job ID of its own). Exit status:
+0 when every command ran, 1 when the script stopped at a command that is not
+allowed (including anything that prompts), 2 when the script object could not
+be read, and 3 when a <code>CALL</code> step failed, exited non-zero, or named an unknown
+program (4 is a variable, label, or <code>IF</code> error and 5 the step limit, both
+described below); the script stops at that
+step unless the next step is <code>MONMSG</code>,
+which marks that <code>CALL</code> failure as expected: the job notes it and continues
+(for example <code>CALL cleanup; MONMSG; SNDMSG done</code>). A command
+that fails (for example a missing library) reports its error and the script
+continues; a <code>MONMSG</code> after it marks the failure as monitored.
+<code>MONMSG EXEC(step)</code> after a failing <code>CALL</code> or object command also runs that
+step (for example <code>CRTLIB DEMO; MONMSG EXEC(SNDMSG DEMO exists)</code>); after a
+step that worked, <code>MONMSG</code> does nothing. Limits: script names up to 15 characters, scripts up to 1024 bytes,
+steps up to 95 characters (console command lines up to 191).</p>
+<p>Scripts can use simple text variables:</p>
+<pre><code class="language-text">DCL VAR(&amp;LIB) VALUE(WORK); DCL VAR(&amp;MSG) LEN(20) VALUE('hi there')
+CRTLIB &amp;LIB; CRTOBJ &amp;LIB/NOTE &amp;MSG
+CHGVAR VAR(&amp;MSG) VALUE(&amp;LIB is ready); SNDMSG &amp;MSG
+</code></pre>
+<p><code>DCL VAR(&amp;name) [TYPE(*CHAR)] [LEN(n)] [VALUE(text)]</code> declares a variable
+(up to 16 per job, names of 1-10 characters, values up to 32 characters);
+<code>CHGVAR VAR(&amp;name) VALUE(text)</code> changes it. Later steps have every <code>&amp;name</code>
+replaced by its value, and the log shows the expanded step after <code>=</code>.
+<code>VALUE('...')</code> keeps spaces and parentheses; a <code>;</code> always ends the step.
+A variable that is not declared, a duplicate <code>DCL</code>, or a value longer than
+<code>LEN</code> stops the job with exit status 4. These look like CL's <code>DCL</code> and
+<code>CHGVAR</code> but are much smaller (see <code>*DEC</code> below; no <code>*LGL</code>, <code>*CAT</code>, or general
+expressions), and they work only inside command-script jobs.</p>
+<p><code>HELP SCRIPT</code> at the command line prints a one-screen summary of the
+script language, and <a href="jobs.html#script-language">command scripts</a> is the full
+reference, including how it differs from IBM i CL. Scripts can also branch and loop:</p>
+<pre><code class="language-text">DCL VAR(&amp;N) VALUE(a); T: SNDMSG &amp;N
+IF COND(&amp;N *EQ a--) THEN(GOTO CMDLBL(E))
+CHGVAR VAR(&amp;N) VALUE(&amp;N-); GOTO T; E: SNDMSG done
+</code></pre>
+<p>A step may start with a label (<code>NAME:</code>, 1-10 characters). <code>GOTO
+CMDLBL(name)</code> (or <code>GOTO name</code>) continues at the first step with that label.
+<code>IF COND(a *EQ b) THEN(command)</code> runs one command when the condition holds.
+Operators are <code>*EQ *NE *GT *LT *GE *LE</code> (or <code>= &lt;&gt; &gt; &lt; &gt;= &lt;=</code>); operands are
+words or <code>'quoted text'</code> after variable substitution. Two integers compare as
+numbers, anything else as exact text. Comparisons combine with <code>*NOT</code>,
+<code>*AND</code> (which binds tighter) and <code>*OR</code>, grouped with parentheses, for
+example <code>COND((&amp;A *EQ x *OR &amp;B *EQ y) *AND &amp;I *LT 5)</code>. <code>THEN(DO)</code> opens a block
+that <code>ENDDO</code> closes, and an <code>ELSE CMD(step)</code> or <code>ELSE CMD(DO) ... ENDDO</code> may
+follow the <code>IF</code> step or its block:</p>
+<pre><code class="language-text">IF COND(&amp;MODE *EQ test) THEN(DO); SNDMSG testing; CALL sample; ENDDO
+ELSE CMD(SNDMSG production run)
+</code></pre>
+<p>Blocks may contain further <code>IF</code> steps, but an <code>IF</code> cannot be the <code>THEN</code> of
+another <code>IF</code>. <code>DOWHILE COND(c) ... ENDDO</code> repeats its block while <code>c</code> holds;
+<code>DOUNTIL COND(c) ... ENDDO</code> runs its block once and then until <code>c</code> holds, and
+<code>DOFOR VAR(&amp;n) FROM(a) TO(b) [BY(c)] ... ENDDO</code> counts a <code>*DEC</code> variable.
+Inside any loop, <code>LEAVE</code> jumps past its <code>ENDDO</code> and <code>ITERATE</code> goes on to the
+next pass (both also work as <code>IF ... THEN(LEAVE)</code>). Blocks nest up
+to 8 deep, and a <code>GOTO</code> leaves every open block. <code>SELECT</code> ... <code>ENDSELECT</code>
+holds <code>WHEN COND(c) THEN(step|DO)</code> steps and an optional
+<code>OTHERWISE CMD(step|DO)</code>; the first <code>WHEN</code> that holds runs, and later ones
+are not evaluated.</p>
+<p><code>TYPE(*DEC)</code> variables hold integers of up to <code>LEN</code> digits (1-9, default 9,
+initial value 0), and their <code>CHGVAR</code> value may be <code>a + b</code>, <code>a - b</code>, <code>a * b</code>
+or <code>a / b</code> (division truncates toward zero), which
+makes counting loops possible:</p>
+<pre><code class="language-text">DCL VAR(&amp;I) TYPE(*DEC) LEN(3); T: CHGVAR VAR(&amp;I) VALUE(&amp;I + 1)
+SNDMSG pass &amp;I; IF COND(&amp;I *LT 3) THEN(GOTO T)
+</code></pre>
+<p>A result with more digits than <code>LEN</code> stops the job (exit status 4). Only one
+operator is allowed per value, and dividing by zero stops the job (status 4).</p>
+<p>Decimal places: <code>DCL VAR(&amp;PRICE) TYPE(*DEC) LEN(9 2)</code> declares
+a number of up to 15 digits in all with a fixed count of them after the
+point, as CL's packed decimal variables have. Values keep exactly that many
+places (<code>12.5</code> is stored as <code>12.50</code>); <code>+ - * /</code> are computed exactly and
+the result is cut, not rounded, to the variable's places (<code>10 / 3</code> gives
+<code>3.33</code>, <code>-7.999</code> gives <code>-7.99</code>); a result whose whole part has too many
+digits stops the job. A value with a point given to a <code>LEN(n)</code> integer
+variable is cut the same way (<code>7.9</code> gives <code>7</code>), and conditions compare
+numbers with a point by value (<code>12.50 *GT 9.75</code>). Unlike IBM i the values
+are kept as decimal text rather than packed BCD bytes, <code>LEN</code> without places
+still means at most 9 digits, <code>DOFOR</code> counts only integers, and record
+fields have no decimal places yet (<code>make check-decimal</code>). A <code>*CHAR</code> value may join
+pieces with <code>*CAT</code>, <code>*BCAT</code> (one blank between) or <code>*TCAT</code>, for example
+<code>CHGVAR VAR(&amp;MSG) VALUE(&amp;LIB *BCAT 'is ready')</code>, and <code>%SST(&amp;name start
+length)</code> takes part of a value (start counted from 1), <code>%LEN(&amp;name)</code> gives
+the length of its current value, and <code>%TRIM(&amp;name)</code> drops leading and
+trailing blanks. <code>%SCAN('text' &amp;name)</code> gives the position of <code>text</code> in the
+value (from 1), or 0 when it is absent. <code>RTVJOBA USER(&amp;u) NBR(&amp;n)</code> copies
+the job's profile name and job number into variables. <code>TYPE(*LGL)</code>
+variables hold <code>'0'</code> or <code>'1'</code>, can be set from a condition
+(<code>CHGVAR VAR(&amp;OK) VALUE(&amp;A *EQ abc)</code>), and can be tested alone or with
+<code>*NOT</code> (<code>IF COND(*NOT &amp;OK) THEN(...)</code>). A job stops after
+256 steps (exit status 5), so a runaway loop cannot hang the console, and a
+<code>GOTO</code> to a missing label stops it with exit status 4.
+This is an Open400i learning feature, not IBM CL: there are no CL programs or
+parameters, and this <code>MONMSG</code> takes no message IDs and only monitors the
+step just before it. A crash before the queue update
+can cause a completed job to run again, so execution is at least once. The
+kernel saves status plus up to 2 KiB of output in a four-entry per-profile job
+history. Each job also reports <code>Elapsed: N ms</code> (timebase
+ticks converted with the device tree's <code>timebase-frequency</code>); a script
+job's log keeps that line. <code>WRKJOBH</code> lists retained logs; <code>DSPJOB</code> displays the latest and
+<code>DSPJOB &lt;job-id&gt;</code> selects one by ID, including after reboot. This is an early
+CL-like interface, not IBM CL: jobs do not run concurrently and history rotates
+after four completed jobs per profile.
+The command shell and reboot-persistence checks are:</p>
+<pre><code class="language-bash">make check-command-shell
+make check-job-log
+make check-job-queue
+make check-password-change
+make check-profile-admin
+make check-object-lifecycle
+make check-system-namespace
+make check-job-control
+make check-command-script
+make check-script-call
+make check-format-migration
+make check-message-queue
+make check-password-rules
+make check-script-vars
+make check-script-control
+make check-script-blocks
+make check-script-numbers
+make check-time-limit
+make check-clock
+make check-jobidx-upgrade
+make check-audit-log
+make check-admin-recovery
+make check-object-authority
+make check-record-file
+make check-backup-restore
+make check-password-expiry
+make check-data-queue
+make check-data-queue-model
+make check-record-file-model
+make check-call-parm
+make check-user-fault
+make check-inquiry
+make check-storage-error
+make check-save-restore
+make check-message-id
+make check-exceptions
+make check-dates
+make check-reply-list
+make check-large-file
+make check-screens
+make check-concurrent-jobs
+make check-timestamps
+make check-decimal
+make check-screens-block
+make check-network
+make check-remote-console
+make check-sql
+make check-5250
+make check-5250-emulator
+</code></pre>
+<p>A program that crashes ends only its own job. The console prints the raw
+exception (<code>User fault VEC=...</code>) and a plain line such as <code>Program ended:
+it wrote to storage it may not change, at 0x0.</code>, and the next command or
+script step carries on. <code>apps/mi/fault.c</code> crashes on purpose in eight ways
+(null write, reading kernel memory, writing its own code, illegal and
+privileged instructions, a jump to 0, a stack overflow, an unaligned
+reservation load); <code>make check-user-fault</code> runs them all.</p>
+<p>Exceptions: the kernel now installs its handlers at boot for
+every exception a program or the kernel can cause, not only when the first
+program starts. Before that, a program that touched a segment it does not
+have hung the system, and a vector or VSX instruction ran whatever the
+firmware had left at those vectors. Now each ends only the program
+(<code>fault</code> modes <code>far</code>, <code>farjump</code>, <code>vector</code>, <code>vsx</code> and <code>trap</code>). A fault in the
+kernel itself prints <code>Kernel exception VEC=... PC=... LR=...</code> and stops the
+system with <code>System stopped: the kernel itself failed. Restart the
+system.</code>, without touching the disk again; it never resumes. <code>make
+check-exceptions</code> tests both, the kernel side with a test-only kernel
+(<code>build/open400i-testhooks.elf</code>, whose <code>TESTKEXC TRAP|ILLEGAL</code> commands
+fault on purpose). Floating point is on for programs. Unlike IBM i there
+is no machine-check recovery, no main-storage dump, and no error log.</p>
+<p><code>CALL program PARM(one 'two words')</code> passes up to 4 text parameters (32
+characters each; <code>''</code> inside quotes is a quote) to a program, from the
+console or a script (<code>PARM(&amp;V)</code> passes a variable's value). Programs read
+them with <code>open400i_parameter()</code>; they are copies, so the program cannot
+change the caller's variables, unlike IBM i's pass-by-reference <code>CALL</code>.
+Instead a program can set a result of up to 32 characters
+(<code>open400i_set_result()</code>): the console prints it as <code>Program result:</code>, and
+a script gets it with <code>CALL program PARM(...) RTNVAL(&amp;var)</code>.</p>
+<p><code>make check-password-expiry</code> moves the guest clock with QEMU's <code>-rtc base=</code>
+to check that a 35-day-old password must be replaced under <code>EXPDAYS(30)</code>.</p>
+<p><code>make check-password-rules</code> tries the profile name as the first password, in
+<code>CRTUSRPRF</code>, and in <code>RESETPWD</code>, tries an unchanged <code>CHGPWD</code>, and checks that
+refused attempts leave the old password working.</p>
+<p><code>make check-message-queue</code> sends direct, <code>*ALL</code>, and script messages, fills a
+queue until it refuses, and checks the sign-on notice, <code>DSPMSG</code>, and
+<code>CLRMSGQ</code>.</p>
+<p><code>make check-format-migration</code> builds the kernel from a pinned earlier commit
+(<code>LEGACY_COMMIT</code>, default <code>1be8cc9</code>) into <code>build/legacy-&lt;commit&gt;/</code>, uses it to
+enroll a profile, run a job, and queue another, then boots the current kernel on
+the same disk. It checks the profile-table, job-queue, and legacy job-log
+upgrades and signs on by typed name. It needs the repository's git history.</p>
+<p><code>make check-job-control</code> holds, releases, and ends pending jobs, checks that
+<code>RUNJOB</code> skips held jobs, and confirms the held state survives a reboot.
+<code>make check-command-script</code> runs a good and a stopped script, checks the
+rejected submissions, and reads the script's job log after a reboot.
+<code>make check-script-call</code> runs scripts with passing, failing, and unknown
+<code>CALL</code> steps, with and without <code>MONMSG</code>. <code>make check-script-vars</code> covers
+variables, substitution, and the variable errors; <code>make check-script-control</code>
+covers labels, <code>GOTO</code>, <code>IF</code>, a loop, and the step limit; <code>make
+check-script-blocks</code> covers <code>DO</code>/<code>ENDDO</code>/<code>ELSE</code>, including a nested <code>IF</code>/<code>ELSE</code>
+and the block errors, plus <code>DOWHILE</code>, <code>DOUNTIL</code>, <code>DOFOR</code>, <code>LEAVE</code>, <code>ITERATE</code> and <code>SELECT</code>; <code>make check-script-numbers</code> covers <code>*DEC</code>, numeric
+comparisons, <code>*AND</code>/<code>*OR</code>, and their errors.</p>
+<p><code>DSPSYSSTS</code> shows up time, the date and time, memory, profile count, how
+many of the 128 object slots and log sectors are in use, and the program
+time limit. Each signed-on profile uses up to 7 <code>SYSTEM</code> objects (queue,
+four job logs, status index, messages), which is why the object table was
+raised from 32. <code>make check-clock</code> also creates 40 objects from one script
+and checks <code>DSPSYSSTS</code> and <code>WRKOBJ</code> afterwards.</p>
+<p><code>make check-clock</code> checks the <code>Clock:</code> boot line, <code>DSPTIME</code>, and a script's
+<code>RTVTIME</code> (including a variable too short for the value). It also checks
+that <code>WRKJOBH</code> shows when each job finished, and that <code>DSPJOB</code> shows a
+<code>Finished:</code> line (or <code>Ended:</code> for a job removed by <code>ENDJOB</code>), both for
+retained logs and for older jobs kept only in the status index. <code>make
+check-jobidx-upgrade</code> builds a test kernel that writes the older index
+format, then checks that the current kernel reads it and upgrades it. The clock is
+read from the firmware's RTAS <code>get-time-of-day</code> call, which QEMU answers
+with the host's time. It is always UTC: there is no time zone, no
+daylight-saving rule, and no command to set the clock. That is unlike IBM
+i's date, time and time-zone system values.</p>
+<p><code>make check-time-limit</code> calls a program that loops forever, interactively
+and as a queued job. The kernel's time limit stops it both times
+("Program stopped: time limit (2 s) exceeded.", failure code <code>0x900</code>), and
+the next program and job still run. <code>DSPTIMLMT</code> shows the limit (2 s on a
+new disk). A security administrator can change it with <code>CHGTIMLMT seconds</code>
+(1 to 3600). The change applies to every program and job, and it is saved
+in the kernel's <code>SYSTEM/SETTINGS</code> record, so later boots keep it. A third
+boot in the test checks this. The test's second boot, as
+<code>SECADM</code>, raises the limit to 10 s. A program that waits 3 s then finishes
+with its registers intact, because the timer interrupted and resumed it
+along the way. With the limit at 5 s, the looping program is stopped after
+5 s.</p>
+<p>A queued job can carry its own limit: <code>SBMJOB name TIMLMT(seconds)</code> or
+<code>SBMJOB SCRIPT library/name TIMLMT(seconds)</code>. Anyone can choose a limit up
+to the current system limit. Only a security administrator can go above
+it, up to 3600 s. When the job runs, its limit applies to each program it
+runs, including every <code>CALL</code> in a script. <code>WRKJOBQ</code> shows it. The test
+covers a refused value, a refused raise by <code>STUDENT</code>, a 1-second program
+job and script job, and an administrator's 8-second job that outlives the
+2-second system limit.</p>
+<p>The limit is timebase (wall) time per program run, system calls included.
+IBM i limits a job's CPU time through its class or <code>SBMJOB</code>. Here there is
+one system-wide wall-time limit, optionally replaced by a job's <code>TIMLMT</code>.
+It cannot be turned off, and it is measured per program run, not over the
+whole job.</p>
+<p><code>make check-system-namespace</code> runs an MI program that tries to read, create,
+delete, and share <code>SYSTEM/</code> objects and to list them, then checks the <code>WRKOBJ</code>
+owner column and that only administrators can use <code>WRKOBJ *ALL</code>.</p>
+<p><code>make check-profile-admin</code> boots one disk four times: it bootstraps SECADM,
+creates and disables profiles, checks the self-protection rules and expired
+initial passwords, locks out a profile after three bad passwords, recovers it
+with <code>RESETPWD</code>/<code>ENABLE</code>, deletes <code>GUEST</code>, and confirms the next profile gets a
+new user ID and that a created profile can run a job.
+<code>make check-object-lifecycle</code> boots one disk five times: it checks the reserved
+<code>SYSTEM</code> library, <code>DLTOBJ</code>/<code>DLTLIB</code> owner and emptiness rules, <code>CHGOBJOWN</code>, and
+all three <code>DLTUSRPRF</code> outcomes (refuse, <code>DLTOBJ</code>, and <code>CHGOWN</code> with a pending
+job discarded). The new owner then reads, empties, and deletes the transferred
+library.</p>
+<p>Run the persistence checks:</p>
+<pre><code class="language-bash">make check-object-storage
+make check-object-store-model
+make check-profile-store-model
+</code></pre><h2 id="script-language">The script language</h2><p>Updated: 2026-12-05</p>
+<p>Command scripts are Open400i's batch language: an object holding console
+commands, queued with <code>SBMJOB SCRIPT library/name</code> and run by <code>RUNJOB</code> as the
+submitting profile. The statement names borrow familiar CL words so that
+learners recognise the ideas, but this is Open400i's own small interpreter.
+It is <strong>not</strong> IBM i CL, and scripts written for it are not claimed to run on
+IBM i, or the other way round. The differences that matter most are listed at
+the end.</p>
+<p><code>HELP SCRIPT</code> at the console prints a one-screen summary.</p>
+<h3>Steps</h3>
+<ul>
+<li>A script is one object of up to 1024 bytes. Steps are separated by <code>;</code> or
+  line ends; each step is up to 95 characters after trimming.</li>
+<li>Write a script with <code>CRTOBJ library/name first line</code> and then
+  <code>ADDLINE library/name next line</code> for each further line (console lines are
+  up to 191 characters), and check it with <code>DSPOBJ</code>.</li>
+<li>A step may begin with a label: <code>NAME:</code> (1-10 characters, a letter first,
+  then letters, digits, or <code>_</code>), alone or followed by a command.</li>
+<li>Every step is echoed into the job log as <code>&gt; step</code>. When variables changed
+  it, the expanded form follows as <code>= step</code>.</li>
+<li>A job stops after 256 steps (exit status 5).</li>
+</ul>
+<h3>Commands allowed in a script</h3>
+<p><code>CALL program</code>, <code>SNDMSG text</code> (writes the text to the job log),
+<code>SNDMSG TOUSR(profile|*ALL) text</code>, <code>CRTLIB</code>, <code>CRTOBJ</code>, <code>ADDLINE</code>, <code>DSPOBJ</code>, <code>DLTOBJ</code>,
+<code>DLTLIB</code>, <code>CHGOBJOWN</code>, <code>WRKOBJ</code>, <code>WRKLIB</code>, <code>SBMJOB SCRIPT library/name</code>,
+<code>SBMJOB program</code> (catalog name only), either one optionally followed by
+<code>TIMLMT(seconds)</code> (see the user manual's time-limit notes), and the statements
+below. A
+submitted job is queued for the same profile and runs at a later <code>RUNJOB</code>,
+never inside the current job; a failed submit can be caught with
+<code>MONMSG</code>. Anything
+else (including commands that would prompt, such as <code>CHGPWD</code>) stops the job
+with exit status 1. Object commands report their own errors (for example
+"Library not found") and the script continues.</p>
+<h3>Statements</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DCL VAR(&amp;n) [TYPE(*CHAR)] [LEN(1-32)] [VALUE(text)]</code></td>
+<td>Text variable, default length 32, default value empty.</td>
+</tr>
+<tr>
+<td><code>DCL VAR(&amp;n) TYPE(*DEC) [LEN(1-9)] [VALUE(v)]</code></td>
+<td>Integer of up to LEN digits, default 9 digits and value 0.</td>
+</tr>
+<tr>
+<td><code>DCL VAR(&amp;n) TYPE(*DEC) LEN(digits places) [VALUE(v)]</code></td>
+<td>Number of up to 15 digits with <code>places</code> of them after the point; results are cut, not rounded, to that many places.</td>
+</tr>
+<tr>
+<td><code>DCL VAR(&amp;n) TYPE(*LGL) [VALUE(v)]</code></td>
+<td>Logical: <code>'0'</code> (default) or <code>'1'</code>. A <code>VALUE</code> (in <code>DCL</code> or <code>CHGVAR</code>) may also be a condition, such as <code>&amp;A *EQ abc</code>, stored as <code>'1'</code> or <code>'0'</code>.</td>
+</tr>
+<tr>
+<td><code>CHGVAR VAR(&amp;n) VALUE(v)</code></td>
+<td>Set a variable. For <code>*DEC</code>, <code>v</code> is an integer or <code>a op b</code> with <code>op</code> one of <code>+ - * /</code> (division truncates toward zero; dividing by zero is status 4).</td>
+</tr>
+<tr>
+<td><code>CHGVAR VAR(&amp;n) VALUE(a *CAT b ...)</code></td>
+<td><code>*CHAR</code> only: join values. <code>*BCAT</code> trims the left side's trailing blanks and adds one blank; <code>*TCAT</code> only trims. Quoted operands are literal; word operands have variables substituted.</td>
+</tr>
+<tr>
+<td><code>&amp;n</code> anywhere in a later step</td>
+<td>Replaced by the value before the step runs.</td>
+</tr>
+<tr>
+<td><code>%LEN(&amp;n)</code> / <code>%TRIM(&amp;n)</code> anywhere in a step or value</td>
+<td>The number of characters in the current value / the value without leading and trailing blanks.</td>
+</tr>
+<tr>
+<td><code>SQL statement</code></td>
+<td>Runs a statement of the SQL subset (user manual, "SQL"). A transaction begun in a job belongs to it and is rolled back when the job ends without <code>SQL COMMIT</code>; while another job or the console has one open, statements fail with "Another job has an SQL transaction open". A failed statement is a command failure (<code>MONMSG</code> can monitor it).</td>
+</tr>
+<tr>
+<td><code>SNDRCVF DSPF(lib/name) [FKEY(&amp;k)] [MODE(*BLOCK)]</code> / <code>SNDF DSPF(lib/name)</code></td>
+<td>Show a display file (see the user manual, "Screens") and read its input fields into their variables, one at a time or, with <code>MODE(*BLOCK)</code>, all at once (Tab / Shift-Tab move, Enter submits); <code>&amp;k</code> gets <code>ENTER</code>, <code>F3</code> or <code>F12</code>; F7/F8 page an <code>SFL</code> list. <code>SNDF</code> only draws. A bad display file stops the job (status 4).</td>
+</tr>
+<tr>
+<td><code>CHGJOB INQMSGRPY(*RQD|*DFT|*SYSRPYL)</code></td>
+<td>Who answers this job's inquiries: the operator, the inquiry's <code>DFT()</code>, or the system reply list first.</td>
+</tr>
+<tr>
+<td><code>%DAYS(d1 d2)</code> / <code>%ADDDAYS(d n)</code> anywhere in a step or value</td>
+<td>Days from date <code>d1</code> to <code>d2</code> (negative if earlier) / the date <code>n</code> days after <code>d</code>. Dates are <code>YYYY-MM-DD</code>; each argument is a variable or a literal. A bad date stops the job (status 4).</td>
+</tr>
+<tr>
+<td><code>%SECS(t1 t2)</code> / <code>%ADDSECS(t n)</code> anywhere in a step or value</td>
+<td>Seconds from timestamp <code>t1</code> to <code>t2</code> / the timestamp <code>n</code> seconds after <code>t</code>. Timestamps are <code>YYYY-MM-DD-HH.MM.SS</code>; a bad one stops the job (status 4).</td>
+</tr>
+<tr>
+<td><code>%SCAN('text' &amp;n)</code> or <code>%SCAN(&amp;p &amp;n)</code> anywhere in a step or value</td>
+<td>Position (from 1) of the first <code>text</code> (or <code>&amp;p</code>'s value) in <code>&amp;n</code>'s value, or 0.</td>
+</tr>
+<tr>
+<td><code>%SST(&amp;n start length)</code> anywhere in a step or value</td>
+<td>Replaced by <code>length</code> characters of <code>&amp;n</code> starting at <code>start</code> (counted from 1). Outside the value: exit status 4.</td>
+</tr>
+<tr>
+<td><code>GOTO CMDLBL(label)</code> or <code>GOTO label</code></td>
+<td>Continue at the first step with that label.</td>
+</tr>
+<tr>
+<td><code>IF COND(c) THEN(step)</code></td>
+<td>Run one step when <code>c</code> holds.</td>
+</tr>
+<tr>
+<td><code>IF COND(c) THEN(DO)</code> ... <code>ENDDO</code></td>
+<td>Run the block when <code>c</code> holds.</td>
+</tr>
+<tr>
+<td><code>ELSE CMD(step)</code> / <code>ELSE CMD(DO)</code> ... <code>ENDDO</code></td>
+<td>Right after an <code>IF</code> step or its <code>ENDDO</code>: the other branch.</td>
+</tr>
+<tr>
+<td><code>DOWHILE COND(c)</code> ... <code>ENDDO</code></td>
+<td>Repeat the block while <code>c</code> holds (tested before each pass).</td>
+</tr>
+<tr>
+<td><code>DOUNTIL COND(c)</code> ... <code>ENDDO</code></td>
+<td>Run the block, then again until <code>c</code> holds (tested after each pass).</td>
+</tr>
+<tr>
+<td><code>DOFOR VAR(&amp;n) FROM(a) TO(b) [BY(c)]</code> ... <code>ENDDO</code></td>
+<td><code>&amp;n</code> (<code>*DEC</code>) starts at <code>a</code> and changes by <code>c</code> (default 1, not 0) after each pass; the block runs while <code>&amp;n</code> &lt;= <code>b</code> (&gt;= <code>b</code> when <code>c</code> is negative).</td>
+</tr>
+<tr>
+<td><code>LEAVE</code> / <code>ITERATE</code></td>
+<td>Inside a loop (also as <code>THEN(LEAVE)</code>): jump past its <code>ENDDO</code> / on to its next pass.</td>
+</tr>
+<tr>
+<td><code>SELECT</code> ... <code>ENDSELECT</code></td>
+<td>Holds <code>WHEN COND(c) THEN(step\|DO)</code> steps and an optional <code>OTHERWISE CMD(step\|DO)</code>. The first <code>WHEN</code> that holds runs (later ones are not evaluated); <code>OTHERWISE</code> runs if none did.</td>
+</tr>
+<tr>
+<td><code>RTVJOBA [USER(&amp;u)] [NBR(&amp;n)]</code></td>
+<td>Copy the job's profile name / job number (plain digits) into declared variables.</td>
+</tr>
+<tr>
+<td><code>DLYJOB DLY(seconds)</code></td>
+<td>Wait 1-60 seconds before the next step; the console waits with it (under <code>RUNJOB *ALL MAXACT(n)</code> the other active jobs run meanwhile).</td>
+</tr>
+<tr>
+<td><code>RTVTIME [DATE(&amp;d)] [TIME(&amp;t)]</code></td>
+<td>Copy the current UTC date (<code>YYYY-MM-DD</code>, 10 characters) and time (<code>HH:MM:SS</code>, 8) into declared variables; stops the job if the clock is missing or a variable is too short.</td>
+</tr>
+<tr>
+<td><code>CALL program</code> then <code>MONMSG</code></td>
+<td>A failing CALL followed by <code>MONMSG</code> does not stop the job.</td>
+</tr>
+<tr>
+<td><code>RETURN</code></td>
+<td>End this script now, normally (also as <code>THEN(RETURN)</code>). In a called script, control and any <code>PARM</code> values go back to the caller; at the top level the job ends with status 0.</td>
+</tr>
+<tr>
+<td><code>CALL SCRIPT library/name [PARM(v ...)]</code></td>
+<td>Run another script object to its end with its own variables, blocks and 256-step limit, then continue. Up to 4 <code>PARM</code> values become <code>&amp;P1</code>..<code>&amp;P4</code> there: a plain <code>&amp;name</code> is passed by reference (same type and length, and its final value comes back if the called script ends normally); quoted text or other words are <code>*CHAR</code> copies (up to 32 characters). A called script that stops fails the CALL (<code>MONMSG</code> works) and returns nothing. One level only: a called script cannot <code>CALL SCRIPT</code>.</td>
+</tr>
+<tr>
+<td><code>MONMSG MSGID(id ...) [EXEC(step)]</code></td>
+<td>Like <code>MONMSG</code>, but only for failures with one of those IDs (see Message IDs).</td>
+</tr>
+<tr>
+<td><code>RCVMSG MSGID(&amp;v)</code></td>
+<td>The ID of the last monitored failure, or empty.</td>
+</tr>
+<tr>
+<td><code>MONMSG EXEC(step)</code></td>
+<td>Right after a failing <code>CALL</code> or object command (<code>CRTLIB</code>, <code>CRTOBJ</code>, <code>ADDLINE</code>, <code>DSPOBJ</code>, <code>DLTOBJ</code>, <code>DLTLIB</code>, <code>CHGOBJOWN</code>, <code>WRKOBJ</code>, <code>WRKLIB</code>): monitor it and run <code>step</code> (which may be a <code>GOTO</code>). After a step that worked, nothing happens.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A condition <code>c</code> is made of terms joined by <code>*AND</code> and <code>*OR</code>, where <code>*AND</code>
+binds tighter than <code>*OR</code> and parentheses group (up to 8 deep). A term is
+<code>a op b</code>, a lone <code>'1'</code> or <code>'0'</code> (so <code>COND(&amp;FLAG)</code> works for a <code>*LGL</code>
+variable), <code>*NOT</code> before a term, or <code>( c )</code>. Example:
+<code>COND((&amp;A *EQ x *OR &amp;B *EQ y) *AND *NOT &amp;DONE)</code>. Operators: <code>*EQ *NE *GT *LT *GE *LE</code> (or <code>= &lt;&gt; &gt; &lt; &gt;= &lt;=</code>).
+Operands are words or <code>'quoted text'</code>; two integers compare as numbers,
+anything else as exact, case-sensitive text. A <code>VALUE('...')</code> keeps spaces
+and parentheses; <code>''</code> inside quotes is one quote. A <code>;</code> always ends a step,
+even inside quotes.</p>
+<p>Up to 16 variables per job; names are 1-10 characters after <code>&amp;</code>. Variables
+exist only while their job runs.</p>
+<h3>Record files</h3>
+<p><code>RTVRCD FILE(library/file) RRN(n) VAR(&amp;name)</code> copies record n of a record
+file (see the user manual), without trailing blanks, into a <code>*CHAR</code> variable.
+For a keyed file, <code>KEY(value)</code> instead of <code>RRN(n)</code> finds the record with
+that key (blank-padded to the key length); "Key not found." is a command
+failure like a missing RRN. <code>KEYGT(value)</code> reads the record with the next
+higher key instead, and <code>KEYGT()</code> (empty) the lowest; after the last key it
+fails with "No higher key.". Passing back the key just read walks the file
+in key order:</p>
+<pre><code>DCL VAR(&amp;K) LEN(4);DCL VAR(&amp;R) LEN(20);DCL VAR(&amp;I) TYPE(*DEC) LEN(2)
+DOFOR VAR(&amp;I) FROM(1) TO(9);RTVRCD FILE(DEMO/ITEM) KEYGT(&amp;K) VAR(&amp;R)
+MONMSG EXEC(LEAVE);SNDMSG walk=&amp;R;CHGVAR VAR(&amp;K) VALUE(%SST(&amp;R 1 4));ENDDO
+</code></pre>
+<p>On a file with fields (<code>CRTPF ... FIELDS()</code>), <code>FIELD(name)</code> copies just
+that field; a number field comes without leading zeros (<code>-12</code>, <code>7</code>), so a
+<code>*DEC</code> variable can take it. <code>FIELD()</code> on a file without fields, or an
+unknown field name, stops the job.</p>
+<p>Storing into a <code>*DEC</code> or <code>*LGL</code> variable (with <code>RTVRCD</code>, <code>RTVJOBA</code> or
+<code>RTVTIME</code>) now requires a value of that type; text
+such as <code>BOLT</code> stops the job ("Value is not a whole number, as a *DEC
+variable needs."). A <code>*DEC</code> variable's <code>LEN</code> counts digits, so a leading
+<code>-</code> does not count.</p>
+<p><code>FILE</code> and <code>RRN</code> may use variables. A missing or deleted record is a command
+failure, so a loop can end with <code>MONMSG EXEC(LEAVE)</code>:</p>
+<pre><code>DCL VAR(&amp;N) TYPE(*DEC) LEN(2) VALUE(1);DCL VAR(&amp;R) LEN(12)
+DOWHILE COND(&amp;N *LT 10)
+RTVRCD FILE(DEMO/CUST) RRN(&amp;N) VAR(&amp;R);MONMSG EXEC(LEAVE);SNDMSG &amp;R
+CHGVAR VAR(&amp;N) VALUE(&amp;N + 1);ENDDO
+</code></pre>
+<p><code>CRTPF</code>, <code>ADDRCD</code>, <code>CHGRCD</code>, <code>DLTRCD</code>, <code>DSPPFM</code> and <code>CLRPFM</code> work as script
+steps too, and their failures can be monitored.</p>
+<h3>Program parameters</h3>
+<p><code>CALL program PARM(value ...)</code> passes up to 4 values of up to 32
+characters to a program (see <code>docs/mi-abi-v1.md</code>, call 18). Variables are
+substituted first, and a quoted value may hold blanks. The program gets
+copies; <code>CALL SCRIPT ... PARM()</code> (above) is different: there the called
+script gets the variables back.</p>
+<p><code>CALL program [PARM(...)] RTNVAL(&amp;var)</code> stores the text the program set
+with MI call 19 in <code>&amp;var</code>, a declared <code>*CHAR</code> variable (empty if it set
+none). It is stored even when the program fails (exit status not 0), so
+the next step's <code>MONMSG</code> can use it. A value longer than the variable, or
+a <code>*DEC</code>/<code>*LGL</code> variable, stops the job. <code>&amp;var</code> inside <code>RTNVAL()</code> is not
+substituted.</p>
+<h3>Asking the operator</h3>
+<p><code>SNDUSRMSG MSG(text) [VALUES(a b ...)] [DFT(v)] [MSGRPY(&amp;var)]</code>
+ shows <code>text</code> on the console. With <code>MSGRPY</code> it is an inquiry:
+the job waits at the console for a reply, folds it to uppercase, and stores
+it in <code>&amp;var</code> (a <code>*DEC</code> variable needs a number). <code>VALUES</code> lists up to 8
+allowed replies of up to 10 characters; <code>DFT</code> is the reply an empty line
+gives, and must be one of <code>VALUES</code>. A reply that is not allowed, or does
+not fit the variable, is refused and the question asked again. <code>VALUES</code> or
+<code>DFT</code> without <code>MSGRPY</code> stops the job, as does a <code>DFT</code> missing from
+<code>VALUES</code>. <code>MSG</code>, <code>VALUES</code> and <code>DFT</code> are substituted; <code>&amp;var</code> in <code>MSGRPY</code> is
+not.</p>
+<pre><code>DCL VAR(&amp;R) LEN(1)
+SNDUSRMSG MSG('Clear the work file?') VALUES(Y N) DFT(N) MSGRPY(&amp;R)
+IF COND(&amp;R *EQ Y) THEN(CLRPFM DEMO/WORK)
+</code></pre>
+<h3>Message IDs</h3>
+<p>Every failure message a command prints belongs to a class
+with an ID, <code>OPN</code> and four digits. <code>DSPMSGD</code> lists them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Failure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OPN0001</code></td>
+<td>Command failed (no closer class)</td>
+</tr>
+<tr>
+<td><code>OPN0002</code></td>
+<td>Object, library, file, queue, profile or program not found</td>
+</tr>
+<tr>
+<td><code>OPN0003</code></td>
+<td>A called program or script failed</td>
+</tr>
+<tr>
+<td><code>OPN0005</code></td>
+<td>Storage error</td>
+</tr>
+<tr>
+<td><code>OPN0013</code></td>
+<td>Not authorized</td>
+</tr>
+<tr>
+<td><code>OPN0017</code></td>
+<td>Already exists</td>
+</tr>
+<tr>
+<td><code>OPN0022</code></td>
+<td>Command input not valid</td>
+</tr>
+<tr>
+<td><code>OPN0028</code></td>
+<td>File, queue, table or list is full</td>
+</tr>
+<tr>
+<td><code>OPN0039</code></td>
+<td>Library is not empty</td>
+</tr>
+<tr>
+<td><code>OPN0061</code></td>
+<td>No such record, entry, key or list member</td>
+</tr>
+<tr>
+<td><code>OPN0074</code></td>
+<td>Damaged, or not that kind of object</td>
+</tr>
+<tr>
+<td><code>OPN0090</code></td>
+<td>Value too long for its target</td>
+</tr>
+</tbody>
+</table></div>
+<p>The numbers follow the error codes the MI calls return where one fits. Where
+a command only says "read failed or access denied", the ID follows the code
+the store gave (so <code>DSPOBJ</code> of a missing object is <code>OPN0002</code>).</p>
+<p><code>MONMSG MSGID(id ...)</code> (up to 8 IDs) monitors only those failures, and
+<code>OPN0000</code> stands for all of them. Several <code>MONMSG</code> steps may follow a
+failing step: the first whose list holds the ID (or that has no <code>MSGID</code>)
+monitors it, its <code>EXEC</code> step runs, and the rest are skipped. When none
+matches, the job prints <code>Message OPNnnnn not monitored.</code> and acts as if no
+<code>MONMSG</code> were there: a command failure goes on, a <code>CALL</code> failure stops the
+job. <code>RCVMSG MSGID(&amp;v)</code> copies the ID of the last failure a <code>MONMSG</code>
+monitored in this script into <code>&amp;v</code> (empty if none):</p>
+<pre><code class="language-text">DSPOBJ DEMO/CFG;MONMSG MSGID(OPN0002) EXEC(CRTOBJ DEMO/CFG default)
+RTVRCD FILE(DEMO/CUST) RRN(&amp;N) VAR(&amp;R);MONMSG MSGID(OPN0061) EXEC(LEAVE)
+CALL nosuch;MONMSG MSGID(OPN0000);RCVMSG MSGID(&amp;M);SNDMSG why=&amp;M
+</code></pre>
+<p>Differences from IBM i: there is no message file, no message text or data
+behind an ID, no <code>CPF</code> IDs, no generic IDs other than <code>OPN0000</code>, and
+<code>RCVMSG</code> has no queue, type or text. One ID covers a whole class of
+failures, and the console shows only the text, not the ID.</p>
+<h3>Data queues</h3>
+<p><code>RCVDTAQ DTAQ(library/name) VAR(&amp;name)</code> removes the oldest entry of a data
+queue (see the user manual) and stores it in a <code>*CHAR</code> variable. An empty queue
+is a command failure ("Data queue is empty."). <code>WAIT(seconds)</code> (1-60,
+2026-12-06) looks again every 50 ms first; under <code>RUNJOB *ALL MAXACT(n)</code>
+the other active jobs run while it waits, so a job started with it can
+send the entry. <code>CRTDTAQ</code>,
+<code>SNDDTAQ</code>, <code>DSPDTAQ</code> and <code>CLRDTAQ</code> work as script steps, so one job can
+leave work for a later one:</p>
+<pre><code>DCL VAR(&amp;E) LEN(20)
+RCVDTAQ DTAQ(DEMO/WORK) VAR(&amp;E);MONMSG EXEC(RETURN)
+SNDMSG working on &amp;E
+</code></pre>
+<p>On a keyed queue (<code>CRTDTAQ ... KEYLEN(k)</code>), <code>KEY(k)</code> picks the oldest entry
+whose first k characters compare to the key as <code>ORDER(*EQ|*NE|*GT|*GE|*LT|
+*LE)</code> says (default <code>*EQ</code>; the key is padded with blanks). <code>KEY</code> is
+substituted, so <code>KEY(&amp;K)</code> works; no match is a command failure ("No entry
+with a matching key."), and <code>ORDER</code> without <code>KEY</code> stops the job.</p>
+<h3>Exit status</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Every step ran (monitored CALL failures included).</td>
+</tr>
+<tr>
+<td>1</td>
+<td>A command that is not allowed in scripts.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The script object could not be read (missing, no authority, too long).</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A CALL failed and no <code>MONMSG</code> followed it.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A variable, label, <code>IF</code>, <code>ELSE</code>, or <code>DO</code> error.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>More than 256 steps.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The submitter also gets a <code>*SYSTEM</code> message with the job ID and status, and
+<code>DSPJOB id</code> shows the captured log (up to 2 KiB).</p>
+<h3>Example</h3>
+<pre><code class="language-text">DCL VAR(&amp;I) TYPE(*DEC) LEN(2)
+L: CHGVAR VAR(&amp;I) VALUE(&amp;I + 1)
+CRTOBJ DEMO/ITEM&amp;I made
+IF COND(&amp;I *LT 3) THEN(GOTO L)
+IF COND(&amp;I *EQ 3) THEN(SNDMSG three)
+ELSE CMD(SNDMSG odd)
+</code></pre>
+<p>This creates <code>DEMO/ITEM1</code> to <code>DEMO/ITEM3</code> and logs <code>three</code>. A variable name
+ends at the first character that cannot be part of a name, so <code>ITEM&amp;I</code> works.
+<code>make check-script-numbers</code> runs exactly these steps (joined with <code>;</code> in one
+<code>CRTOBJ</code>; <code>ADDLINE</code> per line works as well).</p>
+<h3>Differences from IBM i CL</h3>
+<p>These are the differences known to matter; the list is not exhaustive, and
+nothing here has been checked against a real IBM i system.</p>
+<ul>
+<li><strong>Not compiled, not a program object.</strong> A CL program is source that is
+  compiled into a program object and called; an Open400i script is an
+  ordinary object interpreted line by line inside a batch job. There is no
+  <code>PGM</code>/<code>ENDPGM</code>. <code>CALL SCRIPT ... PARM(...)</code> passes up to 4 values,
+  which always arrive as <code>&amp;P1</code>..<code>&amp;P4</code> (the called script declares no
+  <code>PARM</code> list of its own). A <code>&amp;name</code> argument is copied in and copied back
+  when the called script ends normally, rather than shared while it runs.
+  Calls cannot nest more than one level. <code>RETURN</code> ends the called
+  script, or ends the job if used at the top level.</li>
+<li><strong>Statement syntax.</strong> Steps are split at <code>;</code> and line ends, with no
+  continuation characters and a 95-character limit. Keywords such as <code>VAR(</code>,
+  <code>VALUE(</code>, <code>COND(</code>, <code>THEN(</code>, <code>CMD(</code> and <code>CMDLBL(</code> are recognised, but
+  positional parameters, prompting, and most other keywords are not.</li>
+<li><strong>Data types.</strong> Only text (<code>*CHAR</code>, up to 32), <code>*DEC</code> (integers of up to
+  9 digits, or <code>LEN(digits places)</code> up to 15 digits with decimal places,
+  kept as decimal text) and <code>*LGL</code> (<code>'0'</code>/<code>'1'</code>). No <code>*INT</code>, <code>*UINT</code>,
+  packed BCD storage, or based/defined variables.</li>
+<li><strong>Expressions.</strong> <code>*CAT</code>, <code>*BCAT</code> and <code>*TCAT</code> exist only in a <code>*CHAR</code>
+  <code>CHGVAR</code> (or <code>DCL</code>) value, and <code>+ - * /</code> only for one pair of <code>*DEC</code>
+  operands. The only built-in functions are <code>%SST</code>, <code>%LEN</code>, <code>%TRIM</code>,
+  <code>%SCAN</code>, <code>%DAYS</code>, <code>%ADDDAYS</code>, <code>%SECS</code> and <code>%ADDSECS</code> (dates as
+  <code>YYYY-MM-DD</code> and timestamps as <code>YYYY-MM-DD-HH.MM.SS</code> only); they take variables (<code>%SST</code> also two plain integers, <code>%SCAN</code> a
+  quoted pattern without <code>''</code>), not expressions, and <code>%SCAN</code> has no start
+  position argument.
+  <code>%SST</code> cannot be assigned to as <code>CHGVAR VAR(%SST(...))</code> can in CL,
+  <code>%LEN</code> counts the current value rather than the declared <code>LEN</code> (values are
+  not padded with blanks), and <code>%TRIM</code> takes no list of characters. Only one operator per <code>*DEC</code> value (no precedence
+  or parentheses there). Conditions do have parentheses and the usual
+  <code>*NOT</code>, <code>*AND</code>, <code>*OR</code> order, but no <code>*XOR</code> and no arithmetic inside a
+  comparison.</li>
+<li><strong>Control flow.</strong> <code>IF</code>/<code>ELSE</code>/<code>DO</code>/<code>ENDDO</code>, <code>DOWHILE</code> with <code>LEAVE</code> and
+  <code>ITERATE</code> (innermost loop only; no <code>CMDLBL</code> on them),
+  <code>SELECT</code>/<code>WHEN</code>/<code>OTHERWISE</code>/<code>ENDSELECT</code>, <code>DOUNTIL</code>, <code>DOFOR</code>, and
+  <code>GOTO</code>. <code>DOFOR</code> reads <code>TO</code> and <code>BY</code> again on every pass and takes plain
+  integers or variables only. <code>WHEN</code> and <code>OTHERWISE</code> take only <code>THEN(...)</code> / <code>CMD(...)</code> in the
+  forms shown, and an <code>IF</code> cannot be their step. Blocks nest at most 8
+  deep. A <code>GOTO</code> into or out of a block is accepted rather than rejected: it
+  forgets every open block, so a <code>DOWHILE</code> that a <code>GOTO</code> jumps into the
+  middle of is not repeated at its <code>ENDDO</code>.</li>
+<li><strong>Error handling.</strong> <code>MONMSG</code> takes no message identifiers (<code>MSGID</code>,
+  <code>CMPDTA</code>), only an optional <code>EXEC(step)</code>, and applies only to the step
+  just before it; there are no message IDs, escape messages, or
+  program-level monitors. Object commands report errors as text and never
+  stop the job, monitored or not; <code>SNDMSG</code> never counts as failing.</li>
+<li><strong>RTVJOBA</strong> returns only <code>USER</code> and <code>NBR</code>; <code>NBR</code> is plain digits (no
+  leading zeros, any type that holds them), and there is no <code>JOB</code>, <code>TYPE</code>,
+  or other job attribute.</li>
+<li><strong>DLYJOB</strong> takes only <code>DLY</code>, from 1 to 60 seconds (no <code>RSMTIME</code>).
+  A delay holds the console; only jobs started together by
+  <code>RUNJOB *ALL MAXACT(n)</code> run meanwhile (one step at a time, in turn).</li>
+<li><strong>RTVTIME</strong> is Open400i's own step, not a CL command. CL reads the date
+  and time through system values and job attributes, in job-defined
+  formats and the local time zone. Here there is one fixed format, always
+  UTC, and no system values.</li>
+<li><strong>Commands.</strong> The commands are Open400i's own (see the user manual); they only
+  share names with IBM i commands and do not accept their parameters or
+  behave like them.</li>
+<li><strong>Variables in messages.</strong> <code>&amp;name</code> is replaced everywhere in a step,
+  including in message text, and cannot be escaped.</li>
+</ul>
+<p>Making useful source portable to a real IBM i remains a long-term goal (see
+<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/language-compatibility.md">language compatibility</a>); a script that uses only
+<code>DCL</code>, <code>CHGVAR</code>, <code>IF</code>, <code>GOTO</code>, and <code>CALL</code> would still need rewriting into a
+CL source member, which has not been tried.</p>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="messages.html">← 8. Messages and display files</a><a class="next" href="network.html">10. Network and remote console →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

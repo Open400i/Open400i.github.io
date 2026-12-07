@@ -20,30 +20,39 @@
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">MENU <i aria-hidden="true">≡</i></button>
   <div class="nav-links" id="nav-links">
     <a class="active" href="index.html">HOME</a><a href="#features">FEATURES</a><a href="#screens">SCREENS</a>
-    <a href="docs/languages.html">LANGUAGES</a><a href="docs/">DOCUMENTATION</a>
+    <a href="docs/languages.html">LANGUAGES</a><a href="docs/index.html">DOCS</a><a href="manual/index.html">USER MANUAL</a>
     <a href="docs/getting-started.html">GET STARTED</a><a href="docs/roadmap.html">ROADMAP</a><a href="docs/about.html">ABOUT</a>
     <a href="https://github.com/MikeWylde/Open400i" target="_blank" rel="noreferrer">◉ GITHUB ↗</a>
   </div>
 </nav>
 <div class="home-layout">
+  <div class="home-side">
   <details class="side-box" open>
     <summary>▱ DOCUMENTATION</summary>
     <div class="side-links">
-      <a href="docs/">▸ Overview</a><a href="docs/getting-started.html">▸ Getting Started</a>
+      <a href="docs/index.html">▸ Overview</a><a href="docs/getting-started.html">▸ Getting Started</a>
       <a href="docs/build.html">▸ Building Open400i</a><a href="docs/qemu.html">▸ Running in QEMU</a>
       <a href="docs/5250.html">▸ 5250 Green Screen</a><a href="docs/languages.html">▸ C, COBOL &amp; RPG</a>
       <a href="docs/architecture.html">▸ System Architecture</a><a href="docs/concepts.html">▸ Core Concepts</a>
       <div class="sub-links"><a href="docs/concepts.html#objects">› Objects &amp; libraries</a><a href="docs/concepts.html#security">› Profiles &amp; authority</a><a href="docs/concepts.html#jobs">› Jobs &amp; scripts</a><a href="docs/concepts.html#messages">› Messages</a><a href="docs/concepts.html#database">› Record files &amp; SQL</a><a href="docs/concepts.html#network">› Networking</a></div>
       <a href="docs/roadmap.html">▸ Roadmap</a><a href="docs/reference.html">▸ Reference</a>
       <div class="sub-links"><a href="docs/reference.html#commands">› Commands</a><a href="docs/reference.html#differences">› Differences from IBM i</a><a href="docs/reference.html#glossary">› Glossary</a></div>
-      <a href="docs/about.html">▸ About Open400i</a>
+        <a href="docs/about.html">▸ About Open400i</a>
     </div>
   </details>
+  <details class="side-box manual-box" open>
+    <summary>▤ USER MANUAL</summary>
+    <div class="side-links">
+      <a href="manual/index.html">▸ Contents</a>
+      <div class="sub-links"><a href="manual/first-session.html">› Tutorial: first session</a><a href="manual/menus.html">› Menus &amp; screens</a><a href="manual/database.html">› Record files &amp; SQL</a><a href="manual/jobs.html">› Jobs &amp; scripts</a><a href="manual/c.html">› C</a><a href="manual/cobol.html">› COBOL</a><a href="manual/rpg.html">› RPG</a><a href="manual/commands.html">› Command reference</a><a href="manual/troubleshooting.html">› Troubleshooting</a></div>
+    </div>
+  </details>
+  </div>
   <main class="home-main" id="main">
     <section class="home-hero" id="about">
       <div class="hero-message"><h1>THE MAINFRAME IS BACK</h1>
         <p>Open400i is an independent, open-source learning operating system in the AS/400 tradition. It boots on QEMU's 64-bit PowerPC machine and gives you a <b>5250 green-screen</b> sign-on, menus and work-with screens, an <b>object store</b>, <b>SQL</b>, and compilers for <b>C, COBOL and RPG</b> that run inside the system itself.</p>
-        <div class="home-buttons"><a class="neon-button pink" href="docs/getting-started.html">›_ GET STARTED</a><a class="neon-button cyan" href="docs/">▱ READ THE DOCS</a><a class="neon-button green" href="https://github.com/MikeWylde/Open400i" target="_blank" rel="noreferrer">◉ VIEW ON GITHUB</a><a class="neon-button yellow donate-link" href="docs/about.html#support">♥ SUPPORT THIS PROJECT &amp; DONATE</a></div>
+        <div class="home-buttons"><a class="neon-button pink" href="docs/getting-started.html">›_ GET STARTED</a><a class="neon-button cyan" href="docs/index.html">▱ READ THE DOCS</a><a class="neon-button green" href="https://github.com/MikeWylde/Open400i" target="_blank" rel="noreferrer">◉ VIEW ON GITHUB</a><a class="neon-button yellow donate-link" href="docs/about.html#support">♥ SUPPORT THIS PROJECT &amp; DONATE</a></div>
       </div>
       <div class="console-window" role="img" aria-label="The Open400i main menu on a 5250 terminal"><div class="console-head"><b>MAIN</b><span>Open400i Main Menu</span><b>System: OPEN400I</b></div>
 <pre>Select one of the following:

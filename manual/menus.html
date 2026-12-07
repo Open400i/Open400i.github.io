@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Menus and screens — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a class="selected" aria-current="page" href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 4</p><h1>Menus and screens</h1>
+<p class="lead">The full-screen side of Open400i: the sign-on display, every menu and option, work-with screens, About, Support and QR codes.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#the-sign-on-display">The sign-on display</a><a href="#the-main-menu">The main menu</a><a href="#function-keys">Function keys</a><a href="#the-sub-menus">The sub-menus</a><a href="#work-with-screens">Work-with screens</a><a href="#about-and-support">About and Support</a><a href="#qr-codes-and-the-27-x-132-screen">QR codes and the 27 x 132 screen</a><a href="#5250-sessions-in-detail">5250 sessions in detail</a></nav><h2 id="the-sign-on-display">The sign-on display</h2>
+<p>A 5250 session opens on a full-screen sign-on display: the OPEN400i logo in colour block letters, the session and version, the <b>User</b> and <b>Password</b> fields (the password is not shown as you type), the profiles on the system, and the license line. A profile without a password chooses one on the next screens.</p><div class="screens">
+<figure><a href="../assets/screens/5250-sign-on.png" title="Open full size"><img src="../assets/screens/5250-sign-on.png" width="1312" height="848" loading="lazy" alt="Open400i sign-on display"></a><figcaption>Sign-on display</figcaption></figure>
+</div><h2 id="the-main-menu">The main menu</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Entry</th>
+<th>Opens or runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Libraries and objects</td>
+<td>Sub-menu</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Jobs and job logs</td>
+<td>Sub-menu</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Messages</td>
+<td>Sub-menu</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Database and SQL</td>
+<td>Sub-menu</td>
+</tr>
+<tr>
+<td>5</td>
+<td>User profiles and security</td>
+<td>Sub-menu</td>
+</tr>
+<tr>
+<td>6</td>
+<td>System status and network</td>
+<td>Sub-menu</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Show all commands</td>
+<td><code>HELP</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>About Open400i</td>
+<td><code>ABOUT</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Support this project and donate</td>
+<td><code>SUPPORT</code></td>
+</tr>
+<tr>
+<td>90</td>
+<td>Sign off</td>
+<td><code>SIGNOFF</code></td>
+</tr>
+</tbody>
+</table></div><figure class="shot"><a href="../assets/screens/5250-main-menu.png"><img src="../assets/screens/5250-main-menu.png" alt="Main menu" loading="lazy"></a><figcaption>The main menu</figcaption></figure><h2 id="function-keys">Function keys</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enter</td>
+<td>Run the option or command</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Leave the menus for the <code>Open400i&gt;</code> prompt</td>
+</tr>
+<tr>
+<td>F12</td>
+<td>Go back one menu or screen</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Refresh a work-with list</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Send a message (from Work with Messages)</td>
+</tr>
+<tr>
+<td>F7 / F8, Page Up / Page Down</td>
+<td>Page through a list</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>Remove all messages (from Work with Messages)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>MENU</code> or <code>GO MAIN</code> brings the menus back, on the serial console and the remote console too, where they are drawn with ANSI sequences.</p><h2 id="the-sub-menus">The sub-menus</h2>
+<p>An entry that shows a command with a trailing space puts it on the command line for you to complete; press Enter to run it.</p><h3>1 · Libraries and objects (LIBOBJ)</h3><div class="table-wrap"><table><thead><tr><th>Option</th><th>Entry</th><th>What happens</th></tr></thead><tbody><tr><td>1</td><td>Work with libraries</td><td>Work-with screen</td></tr><tr><td>2</td><td>Work with objects</td><td>Work-with screen</td></tr><tr><td>3</td><td>Create a library</td><td><code>CRTLIB </code></td></tr><tr><td>4</td><td>Display an object</td><td><code>DSPOBJ </code></td></tr><tr><td>5</td><td>Create an object</td><td><code>CRTOBJ </code></td></tr><tr><td>6</td><td>Save a library to a save file</td><td><code>SAVLIB LIB() SAVF()</code></td></tr><tr><td>7</td><td>Display object authority</td><td><code>DSPOBJAUT </code></td></tr></tbody></table></div><h3>2 · Jobs and job logs (JOBS)</h3><div class="table-wrap"><table><thead><tr><th>Option</th><th>Entry</th><th>What happens</th></tr></thead><tbody><tr><td>1</td><td>Work with the job queue</td><td>Work-with screen</td></tr><tr><td>2</td><td>Work with job history and logs</td><td>Work-with screen</td></tr><tr><td>3</td><td>Display a job log</td><td><code>DSPJOB </code></td></tr><tr><td>4</td><td>Submit a job</td><td><code>SBMJOB </code></td></tr><tr><td>5</td><td>Run the next ready job</td><td>runs <code>RUNJOB</code></td></tr><tr><td>6</td><td>Run all ready jobs</td><td>runs <code>RUNJOB *ALL</code></td></tr></tbody></table></div><h3>3 · Messages (MSGS)</h3><div class="table-wrap"><table><thead><tr><th>Option</th><th>Entry</th><th>What happens</th></tr></thead><tbody><tr><td>1</td><td>Work with your messages</td><td>Work-with screen</td></tr><tr><td>2</td><td>Send a message</td><td>Send screen</td></tr><tr><td>3</td><td>Clear your messages</td><td>runs <code>CLRMSGQ</code></td></tr><tr><td>4</td><td>Display message descriptions</td><td>runs <code>DSPMSGD</code></td></tr></tbody></table></div><h3>4 · Database and SQL (SQL)</h3><div class="table-wrap"><table><thead><tr><th>Option</th><th>Entry</th><th>What happens</th></tr></thead><tbody><tr><td>1</td><td>Run an SQL statement</td><td><code>SQL </code></td></tr><tr><td>2</td><td>Query a table</td><td><code>SQL SELECT * FROM </code></td></tr><tr><td>3</td><td>Create a table</td><td><code>SQL CREATE TABLE </code></td></tr><tr><td>4</td><td>Display a file's records</td><td><code>DSPPFM </code></td></tr><tr><td>5</td><td>Display a file's fields</td><td><code>DSPFFD </code></td></tr><tr><td>6</td><td>Show the SQL statements</td><td>runs <code>HELP SQL</code></td></tr></tbody></table></div><h3>5 · User profiles and security (SECURITY)</h3><div class="table-wrap"><table><thead><tr><th>Option</th><th>Entry</th><th>What happens</th></tr></thead><tbody><tr><td>1</td><td>Work with user profiles</td><td>Work-with screen</td></tr><tr><td>2</td><td>Display your profile</td><td>runs <code>DSPUSRPRF</code></td></tr><tr><td>3</td><td>Change your password</td><td>runs <code>CHGPWD</code></td></tr><tr><td>4</td><td>Display password rules</td><td>runs <code>DSPPWDRULE</code></td></tr><tr><td>5</td><td>Display the security audit log</td><td>runs <code>DSPAUDLOG</code></td></tr><tr><td>6</td><td>Create a user profile</td><td><code>CRTUSRPRF </code></td></tr></tbody></table></div><h3>6 · System status and network (STATUS)</h3><div class="table-wrap"><table><thead><tr><th>Option</th><th>Entry</th><th>What happens</th></tr></thead><tbody><tr><td>1</td><td>Display system status</td><td>runs <code>DSPSYSSTS</code></td></tr><tr><td>2</td><td>Display the date and time</td><td>runs <code>DSPTIME</code></td></tr><tr><td>3</td><td>Display the network status</td><td>runs <code>NETSTAT</code></td></tr><tr><td>4</td><td>Ping an address</td><td><code>PING 10.0.2.2</code></td></tr><tr><td>5</td><td>Display the time limit</td><td>runs <code>DSPTIMLMT</code></td></tr></tbody></table></div><h2 id="work-with-screens">Work-with screens</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>From</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Work with Libraries</td>
+<td>menu 1, option 1</td>
+<td>4=Delete, 5=Work with its objects</td>
+</tr>
+<tr>
+<td>Work with Objects</td>
+<td>menu 1, option 2</td>
+<td>4=Delete, 5=Display, 6=Authority</td>
+</tr>
+<tr>
+<td>Work with the Job Queue</td>
+<td>menu 2, option 1</td>
+<td>3=Hold, 4=End, 6=Release</td>
+</tr>
+<tr>
+<td>Work with Job History</td>
+<td>menu 2, option 2</td>
+<td>5=Display the job log</td>
+</tr>
+<tr>
+<td>Work with User Profiles</td>
+<td>menu 5, option 1</td>
+<td>5=Display, 7=Disable, 8=Enable, 9=Reset password</td>
+</tr>
+<tr>
+<td>Work with Messages</td>
+<td>menu 3, option 1</td>
+<td>4=Remove, 5=Display; F6=Send, F11=Remove all</td>
+</tr>
+<tr>
+<td>Send a Message</td>
+<td>menu 3, option 2, or F6</td>
+<td>To a profile or <code>*ALL</code>, and two lines of text</td>
+</tr>
+</tbody>
+</table></div>
+<p>Type option numbers next to one or more entries and press Enter. Each option runs the matching command and shows its output with "Press Enter to continue.", then the list comes back up to date. Lists show 12 entries a page.</p><div class="screens"><figure><a href="../assets/screens/5250-work-with-objects.png"><img src="../assets/screens/5250-work-with-objects.png" alt="Work with Objects" loading="lazy"></a><figcaption>Work with Objects</figcaption></figure><figure><a href="../assets/screens/5250-work-with-messages.png"><img src="../assets/screens/5250-work-with-messages.png" alt="Work with Messages" loading="lazy"></a><figcaption>Work with Messages</figcaption></figure></div><h2 id="about-and-support">About and Support</h2>
+<p>Option 8, or <code>ABOUT</code>, says what Open400i is, its MIT license, and who wrote it, with a link to the author's profile.</p>
+<p>Option 9, or <code>SUPPORT</code>, shows the link to support the project and donate, and the same link as a QR code to scan with a phone.</p><h2 id="qr-codes-and-the-27-x-132-screen">QR codes and the 27 x 132 screen</h2>
+<p><code>QRCODE text</code> shows any text of up to 134 bytes as a QR code.</p>
+<pre><code class="language-text">Open400i&gt; QRCODE Open400i 5250
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serial or remote console</td>
+<td>The code drawn with Unicode half blocks; any length up to 134 bytes</td>
+</tr>
+<tr>
+<td>5250, 24 x 80</td>
+<td>Codes of up to 17 bytes</td>
+</tr>
+<tr>
+<td>5250, 27 x 132</td>
+<td>Codes of up to 32 bytes, such as the donation link</td>
+</tr>
+</tbody>
+</table></div>
+<p>To use 27 x 132, set the emulator's terminal type to IBM-3477-FC (in tn5250j, choose the 27 x 132 screen size for the session) and reconnect. On a 24 x 80 emulator a longer code is drawn on the system console instead, with a note on the screen.</p><div class="screens"><figure><a href="../assets/screens/5250-qrcode.png"><img src="../assets/screens/5250-qrcode.png" alt="QRCODE on 24 x 80" loading="lazy"></a><figcaption>QRCODE on a 24 x 80 screen</figcaption></figure><figure><a href="../assets/screens/5250-donate-qr.png"><img src="../assets/screens/5250-donate-qr.png" alt="SUPPORT on 27 x 132" loading="lazy"></a><figcaption>SUPPORT on a 27 x 132 screen</figcaption></figure></div><h2 id="5250-sessions-in-detail">5250 sessions in detail</h2>
+<p>TCP port 5250 takes a 5250 terminal emulator
+(<code>kernel/tn5250.c</code>, written for Open400i from the published shape of the
+Telnet 5250 protocol). The server negotiates the terminal type (it asks
+for one and accepts what it gets; tested with <code>IBM-3179-2</code>, 24 x 80),
+binary mode and end-of-record, and then sends 5250 records:</p>
+<ul>
+<li>The console's output is kept in a 24 x 80 screen model (it follows the
+  same ANSI sequences the serial console gets). Whenever the console waits
+  for input, the server sends the model as one screen (Clear Unit, Write To
+  Display with the text in EBCDIC, CCSID 37) with one input field at the
+  cursor, then Read MDT Fields. The emulator's answer (Enter and the field)
+  becomes the typed line. Password prompts get a non-display field.</li>
+<li>A display file (<code>SNDRCVF</code>, any mode) becomes one 5250 screen with all its
+  input fields; the emulator's Tab and field keys move between them, Enter
+  submits, F3 and F12 end the screen, F7/F8 (or Page Up/Down) page an
+  <code>SFL</code> list. A bad number brings the screen back with a message.</li>
+<li>The session is the console session, as on port 23 (one connection at a
+  time, plain text, still signed on after a disconnect, locked until the
+  password is given when a connection arrives while signed on; an open
+  display-file screen then ends as F3). <code>NETSTAT</code> shows
+  <code>Remote console: 5250 session</code>.</li>
+</ul>
+<pre><code class="language-sh">make run QEMU_ARGS='-M pseries -cpu power8 -m 512M -nographic -nic user,model=spapr-vlan,hostfwd=tcp:127.0.0.1:5250-:5250'
+tn5250 127.0.0.1:5250
+</code></pre>
+<p><strong>Sign-on display and menus</strong> A 5250 session opens on a
+full-screen sign-on display (user, and a non-display password field). The
+typed fields go through the usual sign-on rules, and a profile without a
+password chooses one on the next screens. After sign-on the session shows
+the numbered main menu:</p>
+<ul>
+<li>Main menu: 1 Libraries and objects, 2 Jobs and job logs, 3 Messages,
+  4 Database and SQL, 5 User profiles and security, 6 System status and
+  network, 7 Show all commands, 8 About Open400i, 9 Support this project
+  and donate, 90 Sign off. Options
+  1-6 open sub-menus. Option 8 runs <code>ABOUT</code>, which says what Open400i is
+  and who wrote it (the author, Mihai-Nicolae Popescu, with a link to the
+  author's profile). Option 9 runs <code>SUPPORT</code>, which shows the donation
+  link set by <code>OPEN400I_DONATE_URL</code> in <code>include/open400i.h</code>, and the link
+  as a QR code to open with a phone.</li>
+<li><code>QRCODE text</code> shows any text of up to 134 bytes as a QR code
+  (kernel/qrcode.c, an encoder written for Open400i: versions 1-6, byte
+  mode, error correction level L). A serial or remote console draws it with
+  Unicode half blocks, two module rows per line. A 5250 screen draws a
+  module as two reverse-image blanks; its 24 rows hold codes of up to 17
+  bytes (version 1). An emulator set to 27 x 132 (terminal type
+  IBM-3477-FC; in tn5250j the session's 27 x 132 screen size) gets codes of
+  up to 32 bytes, such as the donation link, on a 27 x 132 screen; a
+  24 x 80 emulator gets a note and the code is drawn on the system console.
+  <code>make check-qr</code> decodes every code drawn, from the console log and from
+  pictures of 24 x 80 and 27 x 132 5250 screens (it needs python3-opencv).</li>
+<li>A sub-menu entry runs a command (the output is shown, then "Press Enter
+  to continue."), puts a command on the command line to complete
+  (<code>CRTLIB</code>, <code>SQL SELECT * FROM</code>...), or opens a work-with screen.
+  Anything typed on the <code>===&gt;</code> line runs as a command.</li>
+<li>F3 leaves the menus for the plain <code>Open400i&gt;</code> prompt, F12 goes back one
+  menu. <code>MENU</code> (or <code>GO MAIN</code>) brings them back, also on the serial
+  console and the port 23 console, where the screens are drawn with ANSI
+  sequences (F3 is the terminal's F3 key or ESC O R).</li>
+<li>The screens are rendered here from the 5250 data stream by the test
+  client. A 5250 emulator such as <code>tn5250</code> shows them in its own colours,
+  normally green on black.</li>
+</ul>
+<p>The layout and wording are Open400i's own. The serial console keeps its
+line-by-line sign-on, which the checks use.</p>
+<p><strong>Work-with screens and messages</strong> Menu entries open
+full-screen lists with an option field in front of each entry:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>From</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Work with Libraries</td>
+<td>menu 1, option 1</td>
+<td>4=Delete, 5=Work with its objects</td>
+</tr>
+<tr>
+<td>Work with Objects</td>
+<td>menu 1, option 2</td>
+<td>4=Delete, 5=Display, 6=Authority</td>
+</tr>
+<tr>
+<td>Work with the Job Queue</td>
+<td>menu 2, option 1</td>
+<td>3=Hold, 4=End, 6=Release</td>
+</tr>
+<tr>
+<td>Work with Job History</td>
+<td>menu 2, option 2</td>
+<td>5=Display the job log</td>
+</tr>
+<tr>
+<td>Work with User Profiles</td>
+<td>menu 5, option 1</td>
+<td>5=Display, 7=Disable, 8=Enable, 9=Reset password</td>
+</tr>
+<tr>
+<td>Work with Messages</td>
+<td>menu 3, option 1</td>
+<td>4=Remove, 5=Display; F6=Send, F11=Remove all</td>
+</tr>
+<tr>
+<td>Send a Message</td>
+<td>menu 3, option 2, or F6</td>
+<td>To (a profile or <code>*ALL</code>) and two lines of text</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Type option numbers next to one or more entries and press Enter. Each
+  option runs the matching command (<code>DLTOBJ</code>, <code>HLDJOB</code>, <code>CHGUSRPRF ...
+  DISABLE</code>...) with its output and "Press Enter to continue.", then the
+  list is shown again, up to date. F5 refreshes, F7/F8 page (12 entries a
+  page), F3 and F12 go back to the menu.</li>
+<li>The lists are made from the output of the matching list command
+  (<code>WRKLIB</code>, <code>WRKOBJ</code>, <code>WRKJOBQ</code>, <code>WRKJOBH</code>, <code>WRKUSRPRF</code>), so they show
+  what that command shows to the signed-on profile; <code>WRKUSRPRF</code> needs an
+  administrator.</li>
+<li>Messages: new messages are marked with <code>*</code> and become read when the
+  list is shown; option 5 shows one message in full. When the signed-on
+  profile has unread messages, menus and lists say so on the bottom line,
+  and a 5250 emulator's message-waiting indicator is turned on (Write To
+  Display control character 2) until the messages are read.</li>
+<li>The same screens work on the serial and port 23 consoles after <code>MENU</code>
+  (Tab moves between option fields; F5, F6 and F11 are the terminal's
+  <code>ESC [15~</code>, <code>ESC [17~</code>, <code>ESC [23~</code>).</li>
+</ul>
+<p><code>make check-5250</code> drives the service with <code>tools/tn5250_check.py</code>, a small
+5250 client in Python (the sign-on display, the menus with F12 and F3, a
+display file with two input fields, an <code>SFL</code> list paged with F8, a bad
+number, Work with Libraries and its option 5, Work with Objects, the send
+and work-with message screens with the message-waiting indicator, Work
+with Job History with option 5, and sign-off with option 90); <code>make check-5250-emulator</code> signs on,
+picks menu options 6 and 2 (<code>DSPTIME</code>) and signs off with the real
+<code>tn5250</code> program in a pseudo-terminal (skipped if it is not installed).
+Differences from IBM i: no device descriptions, no message on the
+sign-on display beyond one line, no menu objects (the menus are built
+into the kernel), no 27 x 132 mode, no
+function keys beyond Enter, F3, F5, F6, F7, F8, F11, F12 and Page Up/Down, no field
+types beyond alphanumeric input (numbers are checked after Enter), no
+5250 printer sessions, no structured fields (query, windows, GUI
+elements) and no national character sets but CCSID 37. A command line is
+one 69-character field, and an input field at row 1, column 1 starts at
+column 2 (a 5250 field needs an attribute position before it).</p>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="first-session.html">← 3. Tutorial: your first session</a><a class="next" href="objects.html">5. Objects and libraries →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

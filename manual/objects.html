@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Objects and libraries — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a class="selected" aria-current="page" href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 5</p><h1>Objects and libraries</h1>
+<p class="lead">Named objects in libraries: creating, reading, removing and handing them over, and keeping them safe.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#quick-reference">Quick reference</a><a href="#objects-and-the-object-store">Objects and the object store</a><a href="#deleting-and-transferring-objects">Deleting and transferring objects</a><a href="#backing-up-and-restoring">Backing up and restoring</a></nav><h2 id="quick-reference">Quick reference</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>To</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create a library</td>
+<td><code>CRTLIB name</code></td>
+</tr>
+<tr>
+<td>List your libraries</td>
+<td><code>WRKLIB</code></td>
+</tr>
+<tr>
+<td>Create or replace an object</td>
+<td><code>CRTOBJ lib/name text</code></td>
+</tr>
+<tr>
+<td>Add a line to an object</td>
+<td><code>ADDLINE lib/name text</code></td>
+</tr>
+<tr>
+<td>Read an object</td>
+<td><code>DSPOBJ lib/name</code></td>
+</tr>
+<tr>
+<td>List objects</td>
+<td><code>WRKOBJ</code> (administrators: <code>WRKOBJ *ALL</code>)</td>
+</tr>
+<tr>
+<td>Delete an object</td>
+<td><code>DLTOBJ lib/name</code></td>
+</tr>
+<tr>
+<td>Delete an empty library</td>
+<td><code>DLTLIB name</code></td>
+</tr>
+<tr>
+<td>Give an object away</td>
+<td><code>CHGOBJOWN lib/name profile</code></td>
+</tr>
+<tr>
+<td>Save a library</td>
+<td><code>SAVLIB LIB(lib) SAVF(lib/name)</code></td>
+</tr>
+<tr>
+<td>Restore a library</td>
+<td><code>RSTLIB SAVF(lib/name) [RSTLIB(lib)]</code></td>
+</tr>
+</tbody>
+</table></div><h2 id="objects-and-the-object-store">Objects and the object store</h2>
+<p>The first guest object service stores named values on the vSCSI disk. It
+supports <code>NAME</code> or <code>LIBRARY/NAME</code>, bounded put/get/list/delete operations, and
+rebuilds its in-memory index on boot. Two alternating log banks compact live
+objects when a bank fills; redundant selectors preserve the previous bank if
+the switch is interrupted. The log ignores an incomplete tail after
+interruption. A kernel-owned profile object persists up to eight profiles. A
+new disk has <code>STUDENT</code> (ID 1000) and <code>GUEST</code> (ID 2000) in shared training group
+10, plus the <code>SECADM</code> security administrator (ID 100, group 1). On first use,
+each seeded profile enrolls a password; later boots verify it before running
+jobs. Whoever reaches the console first chooses those passwords, including
+SECADM's, so sign on as SECADM early on a shared machine.
+This local training login uses a timebase-derived salt and is not suitable for
+real accounts. New objects record their owner and group; owners can grant
+public or group read/list access, and their group the right to replace the
+value, while keeping deletion and authority to themselves. <code>GETUID</code> reports
+the current job identity. <code>CHGPWD</code> lets an authenticated user change their
+own password.</p><h2 id="deleting-and-transferring-objects">Deleting and transferring objects</h2>
+<ul>
+<li><code>DLTOBJ library/name</code> deletes an object.</li>
+<li><code>DLTLIB name</code> deletes a library, only when it contains no objects from any
+  owner, so nothing is left in a namespace that no longer exists.</li>
+<li><code>CHGOBJOWN library/name profile</code> gives an object to another profile. Its
+  group and public/group read settings stay as they were.</li>
+</ul>
+<p>The object's owner can run these, and a security administrator can run them on
+any object, which is also how to clean up objects left by profiles deleted
+under the previous kernel. Library markers can only be removed with <code>DLTLIB</code>.
+The <code>SYSTEM</code> library holds kernel bookkeeping (the profile table and per-profile
+job queues and logs). Only the kernel can use it: <code>CRTLIB SYSTEM</code> is refused,
+console commands cannot change objects there, and MI programs get an
+access-denied result (-13) for every object call on a <code>SYSTEM/</code> name and never
+see those names in listings. A profile's job queue and logs are still recorded
+as owned by that profile, so <code>DLTUSRPRF</code> can find and discard them. An
+ownership change is one atomic object-store record.</p>
+<p><code>WRKOBJ</code> shows each readable object with its owner and size. Security
+administrators can run <code>WRKOBJ *ALL</code> to see every object, including kernel
+bookkeeping (owner <code>*KERNEL</code>) and objects whose owner profile was deleted under
+an older kernel (owner <code>*RETIRED:&lt;id&gt;</code>).</p>
+<p>After sign-on, the console accepts <code>HELP</code>, <code>CRTLIB name</code>, <code>WRKLIB</code>,
+<code>CRTOBJ library/name text</code>, <code>ADDLINE library/name text</code>, <code>DSPOBJ library/name</code>,
+<code>WRKOBJ</code>, <code>WRKJOBQ</code>,
+<code>WRKJOBH</code>, <code>DSPJOB [job-id]</code>, <code>SBMJOB &lt;catalog-name|number&gt;</code>, <code>RUNJOB</code>,
+<code>HLDJOB</code>, <code>RLSJOB</code>, <code>ENDJOB</code>, <code>SNDMSG</code>, <code>DSPMSG</code>, <code>CLRMSGQ</code>, <code>CHGPWD</code>, <code>DLTOBJ</code>, <code>DLTLIB</code>, <code>CHGOBJOWN</code>,
+<code>WRKUSRPRF</code>, <code>CRTUSRPRF</code>,
+<code>CHGUSRPRF</code>, <code>DLTUSRPRF</code>, and <code>SIGNOFF</code>. <code>CRTLIB</code> registers an
+owned namespace, <code>WRKLIB</code> lists the signed-on user's libraries, and <code>CRTOBJ</code>
+creates or replaces a value in an owned library. <code>ADDLINE</code> appends a line to
+an object (creating it if needed), which is how scripts longer than one
+console line are written. <code>DSPOBJ</code> reads it subject to
+object authority. Library metadata currently uses a private marker object;
+this is not IBM i's full library object model, and MI calls may still use
+arbitrary namespaced object names. <code>CHGPWD</code> requires the current password and
+confirms the replacement before saving it. <code>WRKOBJ</code> lists only objects the
+signed-on profile can read. <code>SBMJOB</code> queues a catalog program in a profile-owned
+persistent queue (up to four pending jobs); <code>WRKJOBQ</code> lists it with each job's
+<code>READY</code> or <code>HELD</code> status and <code>RUNJOB</code> executes the oldest ready job
+(<code>RUNJOB *ALL</code> runs every job that is ready at that moment, one after another)
+synchronously. <code>RUNJOB *ALL MAXACT(n)</code> runs the ready script
+jobs with up to <code>n</code> (1-4) active at the same time: each active job has its
+own kernel stack and its own copy of the script state and job log, and the
+jobs take turns one step at a time; a job in <code>DLYJOB</code> or
+<code>RCVDTAQ ... WAIT(seconds)</code> lets the others run until its time is up or an
+entry arrives, so one job can feed another through a data queue. A step
+that runs a program, asks the operator or calls another script holds the
+others until it ends. Program jobs stay queued for <code>RUNJOB</code>. Unlike IBM i
+there are no subsystems, priorities, preemption of script steps or
+<code>WRKACTJOB</code>, and the console waits until the run ends
+(<code>make check-concurrent-jobs</code>). <code>HLDJOB id</code> keeps a pending job from running (it keeps its
+place in the queue), <code>RLSJOB id</code> releases it, and <code>ENDJOB id</code> removes a pending
+job without running it and records it in the job history as <code>ENDED</code>, so
+<code>WRKJOBH</code> and <code>DSPJOB id</code> still account for it. Only the last four job logs
+are kept, but a per-profile job status index remembers the final state of the
+last 32 jobs, so <code>DSPJOB id</code> for an older job still prints its name and exit
+status (or <code>ENDED</code>) and says that its log is gone, and <code>WRKJOBH</code> lists those
+older jobs under "Earlier jobs (status only)". <code>DSPJOB id</code> on a pending job reports its queue status.
+These act only on your own pending jobs; because jobs run one at a time to
+completion, there is never an active job to hold or end. Hold state survives
+reboot (queue record format 3; formats 1 and 2 are read and rewritten as 3, so
+an older kernel cannot read the queue afterwards).</p><h2 id="backing-up-and-restoring">Backing up and restoring</h2>
+<p><code>tools/object_backup.py</code> copies the object store of a disk image to a JSON
+file and back, while QEMU is not running:</p>
+<pre><code class="language-sh">python3 tools/object_backup.py save build/open400i-data.img backup.json
+python3 tools/object_backup.py list backup.json
+python3 tools/object_backup.py restore build/open400i-data.img backup.json
+</code></pre>
+<p><code>save</code> replays the log exactly as the kernel mounts it and writes every
+live object with its owner, group, authority and value. <code>restore</code> replaces
+the whole object store with a fresh one holding those objects, including
+everything under <code>SYSTEM/</code> (profiles and passwords, settings, queues, job
+logs, messages and the audit log); the program catalog is untouched, so a
+backup can also be restored into a newly seeded disk. It is a whole-store
+copy, not IBM i's <code>SAVLIB</code>/<code>RSTOBJ</code>: there is no per-library selection and
+no media. <code>make check-backup-restore</code> saves, damages, restores, and
+restores into a fresh disk.</p>
+<p>Inside the guest, save files copy one library:</p>
+<ul>
+<li><code>SAVLIB LIB(DEMO) SAVF(BKUP/DEMOSAV)</code> copies every object of <code>DEMO</code> (a
+  library you own) that you can read into the object <code>BKUP/DEMOSAV</code>, with
+  its public and group authority.</li>
+<li><code>DSPSAVF SAVF(BKUP/DEMOSAV)</code> lists what it holds.</li>
+<li><code>RSTLIB SAVF(BKUP/DEMOSAV)</code> puts the objects back into <code>DEMO</code>, replacing
+  ones with the same names; <code>RSTLIB(COPY)</code> restores into another library,
+  which is created if it does not exist. An object you may not replace is
+  reported and skipped.</li>
+</ul>
+<p>A library larger than one object (16384 bytes) is saved in parts
+: the save file object holds part 1 and <code>BKUP/DEMOSAV.2</code> ...
+<code>BKUP/DEMOSAV.8</code> the rest, so a save file is at most about 128 KB and a
+multi-part save file's name has at most 13 characters. <code>SAVLIB</code> reports
+"... bytes in N parts", removes parts left over from a larger earlier save,
+and <code>RSTLIB</code> refuses a save whose parts are missing or come from different
+saves ("Save file part N is missing, damaged, or from another save."). Unlike IBM i,
+there is no <code>CRTSAVF</code> (the save file is an ordinary object you can delete,
+back up with <code>object_backup.py</code>, or grant to others), no tape or optical
+device, no <code>SAVOBJ</code>, and private authorities and authorization lists are
+not saved; restored objects belong to the profile that restores them. The
+commands also work as script steps. <code>make check-save-restore</code> covers them.</p>
+<p>Command failures have message IDs: <code>OPN0002</code> not found,
+<code>OPN0013</code> not authorized, <code>OPN0061</code> no such record or entry, and so on
+(<code>DSPMSGD</code> lists them). In a script, <code>MONMSG MSGID(OPN0002) EXEC(...)</code>
+monitors only that kind of failure, several <code>MONMSG</code> steps can follow one
+command, and <code>RCVMSG MSGID(&amp;v)</code> tells which failure was monitored. Unlike
+IBM i there is no message file: one ID covers a class of failures, and the
+messages keep their text. <code>make check-message-id</code> covers it.</p>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="menus.html">← 4. Menus and screens</a><a class="next" href="security.html">6. Profiles and security →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

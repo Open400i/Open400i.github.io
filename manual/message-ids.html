@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Message IDs — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a class="selected" aria-current="page" href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 16</p><h1>Message IDs</h1>
+<p class="lead">Every failed command has a message ID. Scripts use them with MONMSG to handle one kind of failure. DSPMSGD shows this list.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OPN0000</code></td>
+<td></td>
+<td>Any failure (in MONMSG lists only)</td>
+</tr>
+<tr>
+<td><code>OPN0001</code></td>
+<td>30</td>
+<td>Command failed (no closer class)</td>
+</tr>
+<tr>
+<td><code>OPN0002</code></td>
+<td>30</td>
+<td>Object, library, file, queue, profile or program not found</td>
+</tr>
+<tr>
+<td><code>OPN0003</code></td>
+<td>30</td>
+<td>A called program or script failed</td>
+</tr>
+<tr>
+<td><code>OPN0005</code></td>
+<td>50</td>
+<td>Storage error</td>
+</tr>
+<tr>
+<td><code>OPN0013</code></td>
+<td>40</td>
+<td>Not authorized</td>
+</tr>
+<tr>
+<td><code>OPN0017</code></td>
+<td>20</td>
+<td>Already exists</td>
+</tr>
+<tr>
+<td><code>OPN0022</code></td>
+<td>30</td>
+<td>Command input not valid</td>
+</tr>
+<tr>
+<td><code>OPN0028</code></td>
+<td>40</td>
+<td>File, queue, table or list is full</td>
+</tr>
+<tr>
+<td><code>OPN0039</code></td>
+<td>30</td>
+<td>Library is not empty</td>
+</tr>
+<tr>
+<td><code>OPN0061</code></td>
+<td>20</td>
+<td>No such record, entry, key or list member</td>
+</tr>
+<tr>
+<td><code>OPN0074</code></td>
+<td>40</td>
+<td>Damaged, or not that kind of object</td>
+</tr>
+<tr>
+<td><code>OPN0090</code></td>
+<td>30</td>
+<td>Value too long for its target</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Using them in a script</h2>
+<pre><code class="language-text">DLTOBJ DEMO/OLD
+MONMSG MSGID(OPN0002) EXEC(SNDMSG Nothing to delete)
+RCVMSG MSGID(&amp;id) SEV(&amp;sev)
+</code></pre>
+<p><code>MONMSG MSGID(...)</code> after a command handles only those failures; <code>RCVMSG</code> tells which one happened. Unlike IBM i there is no message file: one ID covers a class of failures. RPG programs report their own <code>RPGnnnn</code> codes (see <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/rpg.html">chapter 14</a>).</p>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="commands.html">← 15. Command reference</a><a class="next" href="troubleshooting.html">17. Troubleshooting →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

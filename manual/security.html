@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Profiles and security — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a class="selected" aria-current="page" href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 6</p><h1>Profiles and security</h1>
+<p class="lead">Who may do what: object authority, authorization lists, user profiles, password rules and the audit log.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#object-authority">Object authority</a><a href="#profile-administration">Profile administration</a><a href="#security-audit-log">Security audit log</a><a href="#recovering-a-lost-administrator-password">Recovering a lost administrator password</a></nav><h2 id="object-authority">Object authority</h2>
+<p>The owner of an object, or a security administrator, controls who else may
+use it:</p>
+<ul>
+<li><code>GRTOBJAUT library/name *PUBLIC [*USE]</code> lets every profile read and list it.</li>
+<li><code>GRTOBJAUT library/name *GROUP [*USE]</code> does the same for profiles in the
+  object's group (the creator's group when it was created).</li>
+<li><code>GRTOBJAUT library/name *GROUP *CHANGE</code> also lets that group replace the
+  value with <code>CRTOBJ</code> or extend it with <code>ADDLINE</code>, even though the library
+  belongs to someone else. They cannot delete it, create new objects in that
+  library, or change its authority or owner.</li>
+<li><code>GRTOBJAUT library/name profile [*USE|*CHANGE]</code> gives one
+  named profile a private authority: read, or read and replace, whatever
+  its group.</li>
+<li><code>RVKOBJAUT library/name *PUBLIC|*GROUP|profile</code> takes the grant back (for
+  <code>*GROUP</code>, both read and change).</li>
+<li><code>DSPOBJAUT library/name</code> shows the owner, group, the <code>*PUBLIC</code> and
+  <code>*GROUP</code> authority (<code>*EXCLUDE</code>, <code>*USE</code>, or <code>*CHANGE</code>), and each private
+  authority, to anyone who can read the object.</li>
+</ul>
+<p>Private authorities live in one kernel table (<code>SYSTEM/PRVAUT</code>, up to 64
+grants). Deleting an object removes its grants first, and <code>DLTUSRPRF</code>
+removes the profile's; both kinds of change are in the audit log
+(<code>GRTPRVAUT</code>, <code>RVKPRVAUT</code>).</p>
+<p>Authorization lists name a group of profiles once and secure
+any number of objects with it:</p>
+<ul>
+<li><code>CRTAUTL STAFF</code> makes a list owned by you; <code>ADDAUTLE STAFF OTHER *CHANGE</code>
+  adds a profile or changes its level (<code>*USE</code> is the default), <code>RMVAUTLE
+  STAFF OTHER</code> takes it off, <code>DLTAUTL STAFF</code> deletes the list once no
+  object uses it, and <code>DSPAUTL [STAFF]</code> shows lists and their entries.</li>
+<li><code>GRTOBJAUT library/name AUTL(STAFF)</code> secures an object you own with the
+  list; <code>RVKOBJAUT library/name AUTL</code> releases it. An object has at most
+  one list, and <code>DSPOBJAUT</code> names it.</li>
+<li>A change to the list applies at once to every object it secures. A
+  profile gets the higher of its private authority and its list entry.</li>
+<li>Only the list's owner or a security administrator changes a list.
+  <code>DLTUSRPRF</code> removes the profile from every list. All changes are audited
+  (<code>CRTAUTL</code>, <code>DLTAUTL</code>, <code>ADDAUTLE</code>, <code>RMVAUTLE</code>, <code>SECAUTL</code>) Because
+  <code>RVKOBJAUT library/name AUTL</code> names the list, no profile may be called
+  <code>AUTL</code>.</li>
+</ul>
+<p>Up to 8 lists of 16 profiles, kept in <code>SYSTEM/AUTL</code>. Unlike IBM i, a list
+has no <code>*PUBLIC</code> entry and no <code>*AUTLMGT</code> or <code>*EXCLUDE</code>, it only adds access
+(it never takes away what owner, group or public rules give), and lists are
+not objects in a library.</p>
+<p>The names follow IBM i, but the model is much smaller: there are no
+<code>*ALL</code> or <code>*OBJMGT</code>-style authorities, no private
+<code>*EXCLUDE</code> (a private authority can only add access, while on IBM i it
+can also take it away), and <code>*PUBLIC *CHANGE</code> is not offered. <code>make
+check-object-authority</code> covers it across fourteen boots.</p>
+<p>A disk mounted by this kernel cannot go back to a kernel from before
+2026-12-06: the object store marks its bank selectors as format 2, which
+older kernels refuse to mount ("Object store mount failed"), rather than
+letting them misread newer records such as <code>*GROUP *CHANGE</code>. The profile
+table (format 4) is likewise one-way.</p>
+<p>Objects may hold up to 16384 bytes (4096 before), so a record
+file holds about four times as many records and a data queue four times as
+many entries. The selectors move to format 3 at the first mount, and a
+kernel from before this change refuses the disk. A whole 2 MiB log bank
+still has to hold every live object, so about 120 objects at the full
+16 KiB fill it; a write that cannot fit after compaction fails.</p>
+<p>Record files and save-file entries may be up to 64 KiB: the
+kernel stores a larger value as the object plus up to three hidden parts,
+all written as one group that a crash leaves either complete or not
+there at all, so a file of 300 records of 124 bytes (37 KB) is one file.
+Parts are invisible: <code>WRKOBJ</code> shows the file once with its whole size,
+and <code>DLTOBJ</code> removes the parts with it. The selectors move to format 4,
+which older kernels refuse. MI programs still read and write at most
+16 KiB per object call, and data queues stay at 16 KiB
+(<code>make check-large-file</code>).</p><h2 id="profile-administration">Profile administration</h2>
+<p>Any signed-on profile can run <code>WRKUSRPRF</code> to list profile names, user and group
+IDs, class (<code>SECADM</code> or <code>USER</code>), status, and whether the password is set,
+expired, or not yet chosen. A profile with the security-administrator class can
+also run:</p>
+<ul>
+<li><code>CRTUSRPRF name [GROUP n] [SECADM]</code> creates a profile (name: a letter, then
+  up to seven of A-Z, 0-9, or <code>_</code>; default group 10). The administrator enters
+  an initial password, which is marked expired.</li>
+<li><code>CHGUSRPRF name RESETPWD</code> sets a temporary, expired password (recovery for a
+  forgotten password). <code>CHGUSRPRF name ENABLE|DISABLE</code> re-enables a profile
+  (also clearing its failed sign-on count) or blocks sign-on.</li>
+<li><code>DLTUSRPRF name [DLTOBJ | CHGOWN profile]</code> removes a profile. Its job queue
+  and job logs are always discarded. If it still owns libraries or objects,
+  plain <code>DLTUSRPRF</code> refuses; <code>DLTOBJ</code> deletes them (refused if one of its
+  libraries holds another profile's objects) and <code>CHGOWN</code> gives them to the
+  named profile. All checks run before anything changes, and the profile
+  entry is removed last, so after an interruption the same command can be run
+  again to finish.</li>
+</ul>
+<p>Passwords are 4-64 characters, may not be the profile name in any case
+(<code>GUEST</code> cannot use <code>guest</code>), and a change by the owner (<code>CHGPWD</code>, or replacing
+an expired password) must pick a different password from the current one.
+The same rules apply to <code>CRTUSRPRF</code> and <code>CHGUSRPRF RESETPWD</code>. An owner's
+change also may not reuse any of the last 3 passwords ("New password matches
+one of the last 3; choose another."); a password replaced by an
+administrator's reset counts as one of them. Administrator resets are not
+checked against the history. Unlike IBM i's password-history system value,
+the depth is fixed at 3. A version 3 profile table is upgraded at boot
+("Profile table upgraded to format 4 (password history)"), with an empty
+history; an older kernel cannot read the upgraded table.</p>
+<p>A security administrator can tighten the rules for every password set from
+then on with <code>CHGPWDRULE MINLEN(8) DIGIT(*YES)</code> (minimum length 4-32, and
+whether a digit is required); <code>DSPPWDRULE</code> shows them to anyone. They are
+kept in <code>SYSTEM/SETTINGS</code>, apply to owner changes, first sign-on,
+<code>CRTUSRPRF</code> and <code>RESETPWD</code> alike ("Password must be at least 8
+characters.", "Password must contain a digit."), and are audited. Existing
+passwords are not re-checked. These are simple settings, not IBM i's
+password system values.</p>
+<p><code>CHGPWDRULE EXPDAYS(30)</code> makes passwords expire after 30 days (0, the
+default, means never; at most 366). Each password records the UTC date it
+was set. At sign-on, a password at least that many days old must be
+replaced before the command line ("Your password is 35 days old; passwords
+expire after 30 days."). Passwords set before this existed have no date;
+their age starts at their next sign-on. Without a firmware clock nothing
+expires. There is no advance warning period, and an administrator's own
+password expires the same way.</p>
+<p><code>DSPUSRPRF</code> shows your own profile in detail: user ID and group, class,
+status, failed sign-ons in a row, whether a password is set, the date it
+was set, how many days it has left under <code>EXPDAYS</code>, and how many objects
+you own. Administrators can name any profile (<code>DSPUSRPRF STUDENT</code>); others
+get "Not authorized" for profiles that are not theirs.</p>
+<p>At sign-on, a profile with an expired password must choose a new, different one
+before reaching the command line. Three consecutive invalid passwords disable a
+non-administrator profile until an administrator runs <code>CHGUSRPRF name ENABLE</code>.
+Administrators are never disabled automatically, an administrator cannot
+disable or delete their own profile, and the last enabled administrator can't
+be removed. User IDs are never reused: CRTUSRPRF hands out IDs from 3000
+upward, so a retired ID can never inherit leftover objects. Older profile tables (formats 1 and 2) are migrated on the first boot of
+this kernel: existing passwords are kept and <code>SECADM</code> is added without a
+password. Migration is one-way; an older kernel cannot read the new table.</p>
+<p>These commands borrow familiar IBM i command names for learning. They are not
+IBM i's user-profile model: there are no special authorities beyond the single
+administrator class, only the simple password rules above, no profile
+attributes such as initial program or library list, and only the small
+audit log described next, not an IBM i audit journal.</p><h2 id="security-audit-log">Security audit log</h2>
+<p>The kernel keeps the last 64 security events in <code>SYSTEM/AUDIT</code>: sign-ons,
+wrong passwords, lockouts, attempts on a disabled profile, password sets
+and changes, boot-time administrator recovery, <code>CRTUSRPRF</code>, <code>CHGUSRPRF</code> (<code>RESETPWD</code>, <code>ENABLE</code>, <code>DISABLE</code>),
+<code>DLTUSRPRF</code>, <code>CHGTIMLMT</code>, <code>CHGPWDRULE</code> (detail: length x 2 + 1 if a digit
+is required), and <code>SIGNOFF</code>. Each entry has a sequence number,
+the UTC time, the acting profile, the event, the profile it concerns, and
+one number (a user ID, or the new time limit). Administrators read it with
+<code>DSPAUDLOG</code> (all kept entries) or <code>DSPAUDLOG n</code> (the last n):</p>
+<pre><code>Audit log: 16 of 64 entries kept; next sequence 17.
+  SEQ   DATE       TIME     ACTOR     EVENT         SUBJECT   DETAIL
+  11    2026-12-06 01:41:42 -         BAD-PASSWORD  CLERK     3000
+  16    2026-12-06 01:41:56 SECADM    DLTUSRPRF     CLERK     3000
+</code></pre>
+<p>Differences from IBM i: there is no QAUDJRN journal, no audit levels or
+system values to choose what is recorded, no object-access auditing, and
+the log is a small ring that drops its oldest entries; it is checksummed but
+not protected against someone who can write the disk image. <code>make
+check-audit-log</code> covers it across four boots, including the ring wrapping.</p><h2 id="recovering-a-lost-administrator-password">Recovering a lost administrator password</h2>
+<p>If every administrator password is lost, boot once with a kernel argument:</p>
+<pre><code class="language-sh">qemu-system-ppc64 -M pseries -cpu power8 -m 512M -nographic \
+  -append open400.recover=secadm ...disk options... -kernel build/open400i.elf
+</code></pre>
+<p>The kernel prints "Recovery: SECADM is enabled with no password; the next
+sign-on sets it." and makes <code>SECADM</code> an enabled security administrator with
+no password, so whoever signs on as <code>SECADM</code> first chooses one. If <code>SECADM</code>
+was deleted, it is re-created with a new user ID (IDs are never reused).
+The old password stays in the history and cannot be chosen again. Each
+recovery is written to the audit log as <code>RECOVERY</code>. Remove the argument
+afterwards: every boot that has it repeats the recovery. Anyone who can
+change the QEMU command line can do this, which is acceptable only for a
+local learning VM. IBM i recovers its security officer through dedicated
+service tools instead; this is not that.</p>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="objects.html">← 5. Objects and libraries</a><a class="next" href="database.html">7. Record files and SQL →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

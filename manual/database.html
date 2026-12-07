@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Record files and SQL — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a class="selected" aria-current="page" href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 7</p><h1>Record files and SQL</h1>
+<p class="lead">Fixed-length record files with fields and keys, the SQL subset over them, and data queues, with a tutorial.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#tutorial-a-small-shop-database">Tutorial: a small shop database</a><a href="#record-files">Record files</a><a href="#sql">SQL</a><a href="#sql-statement-summary">SQL statement summary</a><a href="#data-queues">Data queues</a></nav><h2 id="tutorial-a-small-shop-database">Tutorial: a small shop database</h2>
+<p>Build a small product table, query it, change it, and back it up. Sign on as <code>STUDENT</code>.</p>
+<p><strong>1. Create a library and a table.</strong></p>
+<pre><code class="language-text">Open400i&gt; CRTLIB SHOP
+Open400i&gt; SQL CREATE TABLE SHOP/ITEMS (ID INT PRIMARY KEY, NAME CHAR(12), PRICE DECIMAL(7), ADDED DATE)
+</code></pre>
+<p>A table is a record file: <code>DSPFFD SHOP/ITEMS</code> shows the fields SQL made.</p>
+<p><strong>2. Add rows.</strong></p>
+<pre><code class="language-text">Open400i&gt; SQL INSERT INTO SHOP/ITEMS VALUES (1, 'apple', 120, '2026-12-01'), (2, 'bread', 250, '2026-12-02')
+Open400i&gt; SQL INSERT INTO SHOP/ITEMS VALUES (3, 'cheese', 990, '2026-12-03')
+</code></pre>
+<p><strong>3. Query it.</strong></p>
+<pre><code class="language-text">Open400i&gt; SQL SELECT * FROM SHOP/ITEMS
+Open400i&gt; SQL SELECT NAME, PRICE FROM SHOP/ITEMS WHERE PRICE &gt; 100 ORDER BY PRICE DESC
+Open400i&gt; SQL SELECT COUNT(*), SUM(PRICE), AVG(PRICE) FROM SHOP/ITEMS
+</code></pre>
+<p><strong>4. Change it, inside a transaction.</strong></p>
+<pre><code class="language-text">Open400i&gt; SQL BEGIN
+Open400i&gt; SQL UPDATE SHOP/ITEMS SET PRICE = PRICE * 2 WHERE ID = 1
+Open400i&gt; SQL SELECT * FROM SHOP/ITEMS WHERE ID = 1
+Open400i&gt; SQL ROLLBACK
+</code></pre>
+<p>After <code>ROLLBACK</code> the apple costs 120 again; <code>COMMIT</code> would have kept the change.</p>
+<p><strong>5. Back it up and restore it.</strong></p>
+<pre><code class="language-text">Open400i&gt; CRTLIB BKUP
+Open400i&gt; SAVLIB LIB(SHOP) SAVF(BKUP/SHOPSAV)
+Open400i&gt; SQL DELETE FROM SHOP/ITEMS WHERE ID = 3
+Open400i&gt; RSTLIB SAVF(BKUP/SHOPSAV)
+Open400i&gt; DSPPFM SHOP/ITEMS
+</code></pre>
+<p>The cheese is back. <code>DSPPFM</code> lists the records with their relative record numbers.</p><h2 id="record-files">Record files</h2>
+<p>A first, small step towards a database: a record file is one object holding
+fixed-length records, each with a relative record number (RRN) from 1.</p>
+<pre><code>CRTPF DEMO/CUST RCDLEN(12)          File created; room for 313 records.
+ADDRCD DEMO/CUST alice              Record 1 added.
+CHGRCD DEMO/CUST 1 alice smith      Record 1 changed.
+DLTRCD DEMO/CUST 1                  Record 1 deleted.
+DSPPFM DEMO/CUST                    lists live records with their RRN
+CLRPFM DEMO/CUST                    removes every record
+</code></pre>
+<p><code>CRTPF DEMO/ITEM RCDLEN(20) KEYLEN(4)</code> makes a keyed file: the first 4
+characters of each record are its key, which must be unique among live
+records (<code>Duplicate key; record 1 has it.</code>), <code>DSPPFM</code> lists it in key
+order, and a script can read by key with <code>RTVRCD FILE(DEMO/ITEM) KEY(A001)
+VAR(&amp;r)</code>. Keys compare byte by byte and are blank-padded; there is one key
+per file and no index, so lookups scan the file.</p>
+<p>Records are padded with blanks to <code>RCDLEN</code> (1-128). A deleted record's RRN
+is never reused; <code>CLRPFM</code> starts numbering again from 1. In a script,
+<code>RTVRCD FILE(lib/file) RRN(&amp;n) VAR(&amp;v)</code> copies a record (without trailing
+blanks) into a variable, and fails, so that <code>MONMSG EXEC(LEAVE)</code> can end a
+read loop, when there is no such record. Files obey object authority, so
+<code>GRTOBJAUT ... *GROUP *CHANGE</code> lets the group add and change records.
+A record file is an ordinary object, so programs can read it with the
+object syscalls; <code>apps/mi/record_reader.c</code> does that. Programs can also
+read by RRN or key, read a keyed file in key order, and add, update and
+delete records with six record syscalls (<code>open400i_record_read()</code>,
+<code>_read_key()</code>, <code>_read_next()</code>, <code>_add()</code>, <code>_update()</code>, <code>_delete()</code>; see
+<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/mi-abi-v1.md">docs/mi-abi-v1.md</a>), which check the format, keys and
+authority for them; <code>apps/mi/record_io.c</code> uses them. This is plain record
+I/O, not IBM i's open data paths: there are no opens, locks or cursors, and
+each call reads and rewrites the whole file.</p>
+<p>Field definitions: <code>CRTPF DEMO/ITEMS FIELDS(ITEM:A6 QTY:S4
+NOTE:A10) KEYFLD(ITEM)</code> describes each record as up to 8 named fields, <code>A</code>
+for text (1-128 characters) or <code>S</code> for a signed whole number (1-9 digits,
+stored right-aligned with leading zeros and an optional leading <code>-</code>). The
+key is the run of fields up to the one <code>KEYFLD</code> names. <code>DSPFFD DEMO/ITEMS</code>
+shows the layout. <code>ADDRCD DEMO/ITEMS VALUES(BOLT 5 'hex head')</code> and
+<code>CHGRCD DEMO/ITEMS 1 VALUES(...)</code> take one value per field and line them up;
+plain record text still works, and either way a number field must hold a
+number. A script reads one field with <code>RTVRCD ... FIELD(QTY) VAR(&amp;q)</code>,
+numbers without their leading zeros, so they go straight into a <code>*DEC</code>
+variable. MI programs ask for the layout with MI call 20 and read or set
+fields with the helpers in <code>include/open400i_record.h</code> (see
+<code>docs/mi-abi-v1.md</code>).</p>
+<p>Date fields: a field written <code>DUE:L</code> holds a date as
+<code>YYYY-MM-DD</code> (10 characters, a real calendar day from 0001-01-01 to
+9999-12-31); <code>ADDRCD</code>/<code>CHGRCD</code> refuse anything else, and <code>VALUES(... *CURRENT)</code>
+stores today's date from the firmware clock (UTC). Time fields followed the
+same day: <code>AT:T</code> holds <code>HH:MM:SS</code> (00:00:00 to 23:59:59), checked the same
+way, with <code>*CURRENT</code> giving the clock's time. In scripts,
+<code>%DAYS(d1 d2)</code> gives the days from <code>d1</code> to <code>d2</code> and <code>%ADDDAYS(d n)</code> the date
+<code>n</code> days after <code>d</code> (<code>n</code> may be negative); each argument is a variable or a
+literal, for example <code>CHGVAR VAR(&amp;LATE) VALUE(%DAYS(&amp;DUE &amp;TODAY))</code>. Unlike
+IBM i there is one date format only (no <code>*MDY</code>, <code>*EUR</code> or separators to
+choose) and no date duration arithmetic in months or years.
+<code>make check-dates</code> covers it.</p>
+<p>Timestamp fields: <code>AT:Z</code> holds <code>YYYY-MM-DD-HH.MM.SS</code>
+(19 characters, a valid date and time), checked on every write, with
+<code>*CURRENT</code> giving the clock's date and time (UTC). In scripts,
+<code>%SECS(t1 t2)</code> gives the seconds from <code>t1</code> to <code>t2</code> and <code>%ADDSECS(t n)</code> the
+timestamp <code>n</code> seconds after <code>t</code>, for example
+<code>SNDMSG due=%ADDSECS(&amp;START 3600)</code>. Unlike IBM i timestamps have no
+fraction of a second (IBM i keeps microseconds or more), there is no time
+zone, and differences must fit in about 68 years of seconds
+(<code>make check-timestamps</code>).</p>
+<p>Differences from IBM i physical files: fields are defined on <code>CRTPF</code>
+itself rather than in DDS or SQL, there are only text and zoned-style whole
+numbers (no packed, date or decimal-place types), only one simple unique
+key, no logical files, members, journaling or commitment control,
+the file is at most 65536 bytes, and <code>ADDRCD</code>, <code>CHGRCD</code>,
+<code>DLTRCD</code> and <code>RTVRCD</code> are Open400i commands, not IBM i ones. <code>make
+check-record-file</code> covers it.</p><h2 id="sql">SQL</h2>
+<p>The command <code>SQL statement</code> (also a script step) runs a
+small SQL subset over record files with fields (<code>kernel/sql.c</code>; <code>HELP SQL</code>
+lists the forms):</p>
+<pre><code class="language-text">SQL CREATE TABLE SHOP/ITEMS (ID INT PRIMARY KEY, NAME CHAR(12), PRICE DECIMAL(7), ADDED DATE)
+SQL INSERT INTO SHOP/ITEMS VALUES (1, 'apple', 120, '2026-12-01'), (2, 'bread', 250, '2026-12-02')
+SQL SELECT NAME, PRICE FROM SHOP/ITEMS WHERE PRICE &gt; 100 OR NAME LIKE 'b%' ORDER BY PRICE DESC
+SQL SELECT COUNT(*), SUM(PRICE), AVG(PRICE) FROM SHOP/ITEMS
+SQL UPDATE SHOP/ITEMS SET PRICE = PRICE * 2 WHERE ID = 1
+SQL DELETE FROM SHOP/ITEMS WHERE ADDED &lt; '2026-12-02'
+SQL BEGIN   ...   SQL COMMIT   (or SQL ROLLBACK)
+</code></pre>
+<p>A table is a record file: <code>CREATE TABLE</code> runs <code>CRTPF ... FIELDS(...)
+KEYFLD(...)</code> (CHAR/VARCHAR to <code>A</code>, INT/SMALLINT/DECIMAL(p) to <code>S</code>, DATE,
+TIME and TIMESTAMP to <code>L</code>, <code>T</code>, <code>Z</code>), so <code>DSPPFM</code>, <code>RTVRCD</code>, <code>SAVLIB</code> and
+<code>RSTLIB</code> work on it too. Every statement changes its table in one atomic
+write or not at all. <code>BEGIN</code> keeps the following changes in memory until
+<code>COMMIT</code> writes them in one write or <code>ROLLBACK</code> drops them; <code>SIGNOFF</code> and
+the end of a script job roll an open transaction back, a transaction covers
+one table and belongs to the console or job that began it, and <code>COMMIT</code>
+refuses (rolling back) if the table was changed by other means meanwhile.
+Over the remote console this is the M5 goal in small: a client creates and
+queries a database and restores it from a save file (<code>make check-sql</code>).</p>
+<p>Unlike IBM i Db2 for i there is no NULL, no joins, <code>GROUP BY</code>, subqueries,
+views, indexes beyond the primary key or catalog; numbers are whole (no
+decimal places), a statement is one line of at most 191 characters (95 in
+a script step), results go to the console or job log only (no host
+variables, cursors or client protocol), and commitment control covers one
+table and no journal.</p><h2 id="sql-statement-summary">SQL statement summary</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create</td>
+<td><code>CREATE TABLE lib/t (col type [PRIMARY KEY], ... [, PRIMARY KEY (cols)])</code> with types <code>CHAR(n)</code>, <code>INT</code>, <code>SMALLINT</code>, <code>DECIMAL(p)</code>, <code>DATE</code>, <code>TIME</code>, <code>TIMESTAMP</code></td>
+</tr>
+<tr>
+<td>Drop</td>
+<td><code>DROP TABLE lib/t</code></td>
+</tr>
+<tr>
+<td>Insert</td>
+<td><code>INSERT INTO lib/t [(cols)] VALUES (v, ...) [, (v, ...)]</code></td>
+</tr>
+<tr>
+<td>Select</td>
+<td><code>SELECT * | cols | COUNT(*) | SUM/MIN/MAX/AVG(col) FROM lib/t [WHERE ...] [ORDER BY col [ASC|DESC]] [FETCH FIRST n ROWS ONLY]</code></td>
+</tr>
+<tr>
+<td>Update</td>
+<td><code>UPDATE lib/t SET col = value | col [+|-|* n] [, ...] [WHERE ...]</code></td>
+</tr>
+<tr>
+<td>Delete</td>
+<td><code>DELETE FROM lib/t [WHERE ...]</code></td>
+</tr>
+<tr>
+<td>Where</td>
+<td><code>col = &lt;&gt; &lt; &gt; &lt;= &gt;= value</code>, or <code>col LIKE 'a%_'</code>, joined by <code>AND</code> / <code>OR</code></td>
+</tr>
+<tr>
+<td>Transactions</td>
+<td><code>BEGIN</code> ... <code>COMMIT</code> or <code>ROLLBACK</code>, one table; sign-off or job end rolls back</td>
+</tr>
+</tbody>
+</table></div>
+<p>Text is in single quotes (<code>''</code> for a quote). There is no NULL, no joins, no <code>GROUP BY</code>, no views and no catalog.</p><h2 id="data-queues">Data queues</h2>
+<p>A data queue hands short text entries from one job to another, oldest
+first:</p>
+<pre><code>CRTDTAQ DEMO/WORK MAXLEN(20)
+SNDDTAQ DEMO/WORK first job
+DSPDTAQ DEMO/WORK
+CLRDTAQ DEMO/WORK
+</code></pre>
+<p>Entries are up to <code>MAXLEN</code> (1-128) characters; a queue holds as many as fit
+in one object (185 at <code>MAXLEN(20)</code>). A script takes the oldest entry with
+<code>RCVDTAQ DTAQ(DEMO/WORK) VAR(&amp;e)</code>, and an empty queue is a command failure
+("Data queue is empty.") that <code>MONMSG</code> can catch; with <code>WAIT(1-60)</code> it
+looks again every 50 ms until an entry comes or the seconds are up. Script variables hold
+at most 32 characters, so a longer entry can be sent and displayed but not
+received; it stays on the queue. Queues are ordinary
+objects: <code>GRTOBJAUT DEMO/WORK *GROUP *CHANGE</code> lets the group send and
+receive, and <code>DLTOBJ</code> deletes one. Differences from IBM i data queues: a
+receive never waits (there is nothing to wait for while jobs run one at a
+time), there are no last-in-first-out queues and no sender information;
+the commands are Open400i's own. Programs use two syscalls,
+<code>open400i_dtaq_send()</code> and <code>open400i_dtaq_receive()</code> (see
+<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/mi-abi-v1.md">docs/mi-abi-v1.md</a>); <code>apps/mi/dtaq_worker.c</code> drains a
+queue and answers on it. <code>make check-data-queue</code> and <code>make
+check-data-queue-model</code> (a host test of <code>kernel/data_queue.c</code>) cover it.</p>
+<p>Keyed queues: <code>CRTDTAQ DEMO/KEYS MAXLEN(40) KEYLEN(5)</code> makes
+the first 5 characters of every entry its key (blank-padded when shorter).
+<code>RCVDTAQ DTAQ(DEMO/KEYS) VAR(&amp;e) KEY(ORDER) ORDER(*GE)</code> takes the oldest
+entry whose key compares as asked (<code>*EQ</code> by default; also <code>*NE *GT *LT
+*LE</code>), and "No entry with a matching key." is a failure <code>MONMSG</code> can catch.
+A receive without <code>KEY</code> still takes the oldest entry. Programs use
+<code>open400i_dtaq_receive_key()</code> (<code>apps/mi/dtaq_keyed.c</code>). Unlike IBM i keyed
+data queues, the key is part of the entry rather than a separate value.</p>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="security.html">← 6. Profiles and security</a><a class="next" href="messages.html">8. Messages and display files →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

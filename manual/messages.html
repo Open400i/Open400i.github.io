@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Messages and display files — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a class="selected" aria-current="page" href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 8</p><h1>Messages and display files</h1>
+<p class="lead">Message queues between profiles and jobs, inquiry messages, and full-screen forms for your own scripts.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#messages">Messages</a><a href="#display-files">Display files</a></nav><h2 id="messages">Messages</h2>
+<p>Each profile has a message queue:</p>
+<ul>
+<li><code>SNDMSG TOUSR(profile) text</code> sends a message (up to 79 characters);
+  <code>SNDMSG TOUSR(*ALL) text</code> sends it to every profile, including yourself.</li>
+<li>After sign-on, Open400i says how many new messages are waiting.</li>
+<li><code>DSPMSG</code> lists your messages (<code>NEW</code> marks unread ones) and marks them read.</li>
+<li><code>CLRMSGQ</code> deletes all of your messages.</li>
+<li>When a submitted (<code>SBMJOB</code>) job finishes, <code>*SYSTEM</code> leaves a message such as
+  <code>Job 1 (writer) completed, exit status 0x00000000.</code> in the submitter's queue.
+  Programs run directly from the menu or with <code>CALL</code> do not send one.</li>
+</ul>
+<p>A queue holds 8 messages. When it is full, the oldest read message makes room;
+if all 8 are unread, the send is refused. Scripts can use <code>SNDMSG TOUSR(...)</code>
+too, for example to announce that a batch job finished; plain <code>SNDMSG text</code> in a
+script only writes to the job log. Queues are kernel bookkeeping in <code>SYSTEM/</code>
+and are removed with their profile. This is a simplified learning version of
+message queues: no message IDs, severities, or break messages.</p>
+<p>Inquiry messages: a script step <code>SNDUSRMSG MSG('Continue the
+run?') VALUES(Y N) DFT(N) MSGRPY(&amp;R)</code> stops the job at the console that ran
+<code>RUNJOB</code> until the operator types a reply. The reply is folded to
+uppercase, must be one of <code>VALUES</code> if given, and an empty reply takes <code>DFT</code>.
+It lands in <code>&amp;R</code>, and the question and reply are in the job log. Without
+<code>MSGRPY</code> the step just shows <code>Message from job N: text</code>. Unlike IBM i,
+the question cannot go to another message queue (no <code>TOMSGQ</code>), there is no
+reply list for unattended answers, and nothing else runs while the job
+waits (<code>make check-inquiry</code>).</p>
+<p>System reply list: an inquiry may carry an ID,
+<code>SNDUSRMSG MSG(...) MSGID(USR0001) ... MSGRPY(&amp;R)</code> (three letters, four
+digits). A security administrator keeps up to 16 standing answers with
+<code>ADDRPYLE SEQNBR(10) MSGID(USR0001|*ANY) [CMPDTA(payroll)] RPY(Y|*DFT)</code>
+and <code>RMVRPYLE SEQNBR(10)</code>; anyone can look with <code>WRKRPYLE</code>. A script that
+runs <code>CHGJOB INQMSGRPY(*SYSRPYL)</code> has each inquiry answered by the first
+entry, in sequence order, whose ID matches (or is <code>*ANY</code>) and whose compare
+text appears anywhere in the question (any case); <code>*DFT</code> means the
+inquiry's <code>DFT()</code>. An entry whose reply the inquiry does not allow is
+skipped, and with no usable entry the operator is asked as before.
+<code>INQMSGRPY(*DFT)</code> takes <code>DFT()</code> without asking; <code>*RQD</code>, the start of every
+job, always asks. The job log shows which entry answered. Unlike IBM i the
+list starts empty, <code>CMPDTA</code> has no start position, <code>CHGJOB</code> only changes
+this setting for the running script, <code>SBMJOB</code> has no <code>INQMSGRPY</code>, and IDs
+are not checked against a message file. Failure messages also have a
+severity now (20, 30, 40 or 50; <code>DSPMSGD</code> lists them), which a script reads
+with <code>RCVMSG MSGID(&amp;id) SEV(&amp;sev)</code>; nothing acts on it automatically
+(<code>make check-reply-list</code>).</p><h2 id="display-files">Display files</h2>
+<p>A script can show a full-screen form on the console and
+read what the operator types into it. A display file is an ordinary object
+(made with <code>CRTOBJ</code> and <code>ADDLINE</code>) whose lines are:</p>
+<pre><code>TEXT 1 30 'Order entry'
+TEXT 3 2 'Item:'
+IN ITEM 3 10 A6
+TEXT 4 2 Qty:
+IN QTY 4 10 S4
+OUT MSG 6 2 A30
+TEXT 23 2 'F3=Exit  F12=Cancel'
+</code></pre>
+<p><code>TEXT row col 'text'</code> places constant text, <code>IN name row col An|Sn</code> an
+input field for the script variable <code>&amp;name</code> (text up to 32 characters, or
+a whole number up to 9 digits), and <code>OUT name row col An|Sn</code> shows a
+variable. Rows are 1-24 and columns 1-80. The script step
+<code>SNDRCVF DSPF(DEMO/ORDF) FKEY(&amp;K)</code> clears the screen (ANSI escape codes,
+so use a terminal such as the QEMU serial console), draws the form with
+each input field's current value padded with <code>_</code>, then reads the input
+fields in order: type a value and press Enter, or just Enter to keep what
+is shown. A number field that does not hold a number is reported on row 24
+and read again. F3 or F12 ends the screen at once; <code>&amp;K</code> receives <code>ENTER</code>,
+<code>F3</code> or <code>F12</code>. <code>SNDF DSPF(...)</code> only draws.</p>
+<p>Later the same day screens gained three things (<code>make check-screens-block</code>):</p>
+<ul>
+<li>a display attribute at the end of a <code>TEXT</code>, <code>IN</code> or <code>OUT</code> line: <code>HI</code>
+  (bright), <code>RI</code> (reverse image) or <code>UL</code> (underline);</li>
+<li>a list, <code>SFL row rows lib/file</code>, that shows a record file's records one
+  per row, <code>rows</code> to a page, with <code>More...</code> or <code>Bottom</code> under it; F7 and F8
+  (or Page Up / Page Down) page through it;</li>
+<li><code>SNDRCVF ... MODE(*BLOCK)</code>: the operator moves between input fields with
+  Tab or Down and Shift-Tab or Up, typing in a field replaces its value
+  (Backspace edits it), and Enter checks every number field and stores all
+  fields at once; a bad number puts the cursor back in that field.</li>
+</ul>
+<p>Unlike IBM i there is no DDS and no record formats, indicators or colours;
+the list cannot take input or selection options and shows each record as
+stored, cut to 80 columns; and only the console that runs <code>RUNJOB</code> shows
+screens (<code>make check-screens</code>).</p>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="database.html">← 7. Record files and SQL</a><a class="next" href="jobs.html">9. Jobs and command scripts →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

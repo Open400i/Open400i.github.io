@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Introduction — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a class="selected" aria-current="page" href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 1</p><h1>Introduction</h1>
+<p class="lead">What Open400i is, who this manual is for, and how to read it.</p>
+<h2>What Open400i is</h2>
+<p>Open400i is an independent, open-source learning operating system in the AS/400 tradition. It runs on QEMU's 64-bit PowerPC machine and gives you, in one small system you can read and change:</p>
+<ul>
+<li>a <strong>sign-on display</strong>, numbered <strong>menus</strong> and <strong>work-with screens</strong> on a 5250 terminal emulator;</li>
+<li><strong>libraries and objects</strong> on a crash-safe disk store, with owners and authority;</li>
+<li><strong>user profiles</strong>, password rules and a security audit log;</li>
+<li><strong>jobs</strong>: a job queue, job logs, and a CL-like command-script language;</li>
+<li><strong>record files</strong> with fields and keys, an <strong>SQL</strong> subset and <strong>data queues</strong>;</li>
+<li><strong>message queues</strong> between users and jobs;</li>
+<li>a small <strong>network</strong> stack with a remote console;</li>
+<li><strong>compilers for C, COBOL and RPG that run inside the system</strong></li>
+</ul>
+<p>Familiar names are borrowed so the ideas are easy to recognise; the behaviour is Open400i's own. It is not IBM i and does not run IBM i programs.</p>
+<h2>Who this manual is for</h2>
+<p>Anyone who wants to learn midrange-style computing hands-on: students, developers curious about the AS/400 way of doing things, and people who already know IBM i and want a small system to experiment with. No prior knowledge of AS/400 is needed.</p>
+<h2>How the manual is organised</h2>
+<ul>
+<li><strong>Part I, Getting started:</strong> booting, signing on, and a guided first session.</li>
+<li><strong>Part II, Using Open400i:</strong> one chapter per area of the system, each with explanations, examples and the relevant commands.</li>
+<li><strong>Part III, Programming:</strong> C, COBOL and RPG inside Open400i, each with a step-by-step tutorial.</li>
+<li><strong>Part IV, Reference:</strong> every command with its parameters, the message IDs, troubleshooting and a glossary.</li>
+</ul>
+<h2>Conventions</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Open400i&gt;</code></td>
+<td>The command prompt on the console</td>
+</tr>
+<tr>
+<td><code>===&gt;</code></td>
+<td>The command line on a 5250 menu screen</td>
+</tr>
+<tr>
+<td><code>CRTLIB name</code></td>
+<td>A command; capitals are a convention, case does not matter</td>
+</tr>
+<tr>
+<td><code>[COUNT(n)]</code></td>
+<td>An optional part</td>
+</tr>
+<tr>
+<td><code>*USE|*CHANGE</code></td>
+<td>Choose one of the values</td>
+</tr>
+<tr>
+<td><code>lib/name</code></td>
+<td>An object <code>name</code> in library <code>lib</code></td>
+</tr>
+<tr>
+<td><strong>Admin</strong></td>
+<td>Only a security administrator (such as <code>SECADM</code>) may use it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Example sessions show what you type after the prompt. Output that depends on your system, such as times and sizes, will differ from the examples.</p>
+<h2>Getting Open400i</h2>
+<p>Installing and removing Open400i are described in the <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i#install">README</a>. Building from source is in the documentation's <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/build.html">Build the project</a>.</p>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="index.html">← Contents</a><a class="next" href="starting.html">2. Starting and signing on →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

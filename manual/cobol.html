@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>COBOL programming — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a class="selected" aria-current="page" href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 13</p><h1>COBOL programming</h1>
+<p class="lead">GnuCOBOL 3.2, built for Open400i by occ, compiles and runs COBOL inside the system.</p>
+<div class="callout"><b>First, build it:</b> GnuCOBOL and GMP are not shipped with Open400i. Run <code>make cobol</code> once in the source tree; it downloads and builds them (about a minute). They keep their own licenses (<a href="../docs/about.html#license">License</a>).</div><h2 id="tutorial">Tutorial: a first COBOL program</h2><ol class="steps"><li>Create the source: <code>EDTSTMF hello.cob</code>, <code>A</code>, type the program below (keep the columns: code starts in column 8), end with <code>.</code> and save with <code>X</code>.</li><li>Compile it: <code>CRTBNDCBL PGM(HELLO) SRCSTMF(hello.cob)</code>. cobc turns the COBOL into C, then occ compiles it with the COBOL run-time library.</li><li>Run it: <code>CALL HELLO</code>. It greets you, adds up five prices and shows the total, then the total divided by 7.</li></ol><pre><code>       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELLO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-COUNT      PIC 9(3) VALUE 0.
+       01 WS-TOTAL      PIC 9(7)V99 VALUE 0.
+       01 WS-PRICE      PIC 9(5)V99 VALUE 12.25.
+       01 WS-SHOW       PIC Z,ZZZ,ZZ9.99.
+       01 WS-NAME       PIC X(20) VALUE &quot;Open400i&quot;.
+       PROCEDURE DIVISION.
+           DISPLAY &quot;Hello from COBOL on &quot; WS-NAME
+           PERFORM VARYING WS-COUNT FROM 1 BY 1 UNTIL WS-COUNT &gt; 5
+               COMPUTE WS-TOTAL = WS-TOTAL + WS-PRICE * WS-COUNT
+           END-PERFORM
+           MOVE WS-TOTAL TO WS-SHOW
+           DISPLAY &quot;Total: &quot; WS-SHOW
+           COMPUTE WS-TOTAL = WS-TOTAL / 7
+           MOVE WS-TOTAL TO WS-SHOW
+           DISPLAY &quot;Divided by 7: &quot; WS-SHOW
+           STOP RUN.</code></pre><h2 id="reading-input">Reading input</h2><p><code>ACCEPT</code> reads a line typed at the console: the program shows <code>Input&gt;</code> and waits.</p><pre><code>      * Console input in COBOL on Open400i: ACCEPT reads a line that
+      * is typed at the console&#x27;s &quot;Input&gt; &quot; prompt.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ASK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-NAME        PIC X(20).
+       01  WS-AGE         PIC 9(3).
+       01  WS-NEXT        PIC ZZ9.
+       PROCEDURE DIVISION.
+           DISPLAY &quot;What is your name?&quot;.
+           ACCEPT WS-NAME.
+           DISPLAY &quot;How old are you?&quot;.
+           ACCEPT WS-AGE.
+           COMPUTE WS-NEXT = WS-AGE + 1.
+           DISPLAY &quot;Hello &quot; FUNCTION TRIM(WS-NAME)
+                   &quot;, next year you will be &quot; FUNCTION TRIM(WS-NEXT) &quot;.&quot;.
+           STOP RUN.</code></pre><h2 id="from-the-system">Quick start</h2><p>COBOL compiles and runs inside Open400i with <code>CRTBNDCBL</code>. The compiler is
+GnuCOBOL 3.2, unchanged, built for Open400i by occ. GnuCOBOL turns the COBOL
+into C, and occ compiles that C with GnuCOBOL's runtime. See
+<a href="cobol.html">languages/cobol</a>.</p>
+<pre><code class="language-text">Open400i&gt; CRTBNDCBL PGM(ORDERS) SRCSTMF(orders.cob)
+...
+Open400i&gt; CALL ORDERS
+Wrote orders.dat, status 00
+DISKETTE     x0010 =          $25.00
+...
+</code></pre>
+<p><code>make cobol</code> fetches and builds GnuCOBOL and GMP (about a minute).
+<code>make check-cobol</code> then compiles and runs two examples inside Open400i.</p><p>Open400i compiles and runs COBOL inside the system. The compiler is
+<a target="_blank" rel="noreferrer" href="https://gnucobol.sourceforge.io/">GnuCOBOL</a> 3.2, unchanged, compiled for
+Open400i by occ, Open400i's own C compiler (<a href="c.html">languages/c</a>).
+GnuCOBOL translates COBOL to C; occ compiles that C together with GnuCOBOL's
+runtime library (libcob) and the GMP arithmetic library that libcob uses.
+All three steps run inside Open400i.</p>
+<pre><code class="language-text">Open400i&gt; CRTBNDCBL PGM(HELLO) SRCSTMF(hello.cob)
+Compiling hello.cob into program HELLO, step 1 of 2: cobc translates the COBOL into HELLO.c.
+...
+Step 2 of 2: occ compiles HELLO.c into HELLO.PGM.
+...
+Open400i&gt; CALL HELLO
+Hello from COBOL on Open400i
+Total:       183.75
+Divided by 7:        26.25
+</code></pre>
+<p><code>CRTBNDCBL PGM(name) SRCSTMF(file)</code> runs two jobs. The first is cobc (the
+stream file <code>COBC.PGM</code>) with <code>-x -C -oNAME.c file</code>. When cobc ends with
+status 0, the second job starts by itself: occ with
+<code>-o NAME.PGM NAME.c cobol/cobol.lst</code>, where the list file adds the include
+path and the two libraries. If cobc fails, its messages are on the console
+and <code>COBOL compile failed in cobc</code> ends the command. Each step may take up to
+300 seconds; under QEMU, cobc takes about 0.4 s and occ about 5 s for a small
+program. <code>CALL NAME</code> then runs <code>NAME.PGM</code>.</p>
+<p>What works (checked by <code>make check-cobol</code>): the usual DATA and PROCEDURE
+DIVISION statements, decimal arithmetic (display, packed <code>COMP-3</code>, binary),
+edited pictures, tables with <code>OCCURS</code> and <code>REDEFINES</code>, <code>STRING</code>, <code>INSPECT</code>,
+intrinsic functions, and <code>LINE SEQUENTIAL</code> files, which are stream files.</p>
+<p><code>ACCEPT</code> reads a line typed on the console after the <code>Input&gt;</code> prompt
+(examples/ask.cob, covered by <code>make check-cobol</code>).</p>
+<p>Not yet: indexed files (no ISAM handler is built), <code>CALL</code> of another COBOL
+program at run time (Open400i has no dynamic loading; programs are linked
+statically), the screen section, and COPY books (cobc looks in
+<code>cobol/copy</code>, which is empty).</p>
+<h2>Building it</h2>
+<p>GnuCOBOL and GMP are not in this repository. <code>make cobol</code> runs
+<code>build_cobol.py</code>, which:</p>
+<ol>
+<li>fetches <code>gnucobol-3.2.tar.xz</code> and <code>gmp-6.3.0.tar.xz</code> from ftp.gnu.org and
+   checks their SHA-256 (<code>make cobol TARBALLS=dir</code> takes them from a folder
+   instead);</li>
+<li>configures and builds both with the <code>powerpc64-linux-gnu</code> cross compiler.
+   That build only serves to run the configure checks, to generate GMP's
+   tables and to record every compile command;</li>
+<li>compiles each of those files again with occ, with a <code>config.h</code> edited for
+   Open400i (<code>config_open400i.py</code>: no alloca, mmap, signals, processes,
+   locales or computed goto; occ as the C compiler; <code>cobol/config</code> and
+   <code>cobol/copy</code> as directories);</li>
+<li>makes the occ libraries, links cobc (about 5.7 MB), and keeps only the
+   219 GMP members that libcob can reach (found with <code>occ -t</code>).</li>
+</ol>
+<p>It takes about a minute. <code>build/cobol/out/files.txt</code> lists the stream files
+an Open400i disk needs, as <code>NAME=PATH</code> lines for
+<code>tools/seed_qemu_disk.py --file</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stream file</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COBC.PGM</code></td>
+<td>cobc, the GnuCOBOL compiler</td>
+</tr>
+<tr>
+<td><code>cobol/libcob.a</code>, <code>cobol/libgmp.a</code></td>
+<td>The runtime and its part of GMP, as occ libraries</td>
+</tr>
+<tr>
+<td><code>cobol/include/...</code></td>
+<td><code>libcob.h</code>, <code>libcob/common.h</code> and friends, <code>gmp.h</code></td>
+</tr>
+<tr>
+<td><code>cobol/config/default.conf</code></td>
+<td>cobc's default dialect configuration</td>
+</tr>
+<tr>
+<td><code>cobol/cobol.lst</code></td>
+<td><code>-Icobol/include cobol/libcob.a cobol/libgmp.a</code> for occ</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-bash">make cobol            # build/cobol/out (needs the network the first time)
+make check-cobol      # CRTBNDCBL and CALL of examples/hello.cob and orders.cob in QEMU
+</code></pre>
+<p>GnuCOBOL is free software under the GNU GPL (the compiler) and LGPL (libcob);
+GMP is under the LGPL or GPL. Open400i uses them unchanged.</p>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="c.html">← 12. C programming</a><a class="next" href="rpg.html">14. RPG programming →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

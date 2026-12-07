@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Network and remote console — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a class="selected" aria-current="page" href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 10</p><h1>Network and remote console</h1>
+<p class="lead">The virtual LAN, PING and NETSTAT, and sharing the console over TCP.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#networking-and-the-remote-console">Networking and the remote console</a><a href="#security">Security</a></nav><h2 id="networking-and-the-remote-console">Networking and the remote console</h2>
+<p>The kernel drives the pSeries virtual LAN (<code>kernel/net.c</code>;
+QEMU's <code>spapr-vlan</code> device, which <code>-M pseries</code> adds by default, or
+<code>-nic user,model=spapr-vlan,...</code>). It has a fixed address, 10.0.2.15/24
+with gateway 10.0.2.2 (QEMU user-mode networking), and a small IPv4 stack:
+ARP, ICMP echo (it answers pings), UDP echo on port 7, and just enough TCP
+for one connection, on port 23 (the remote console) or port 5250
+(5250 sessions, below).</p>
+<ul>
+<li><code>NETSTAT</code> shows the MAC address, the address, frame counters and whether
+  a remote console is connected.</li>
+<li><code>PING a.b.c.d [COUNT(1-10)]</code> sends echo requests and shows each round
+  trip.</li>
+<li>The remote console: connect to TCP port 23 and you share the system
+  console. Everything the console prints goes to the connection too
+  (LF as CR LF), and what you type there is read as if typed on the
+  console (telnet commands are dropped; CR LF counts as one Enter).
+  A second connection is refused while one is open. A connection that
+  arrives while a profile is signed on locks the console ("Console
+  locked: a remote connection arrived while STUDENT is signed on.") until
+  that profile's password is typed, on either side; a bad password counts
+  like a failed sign-on. To reach it from the host, forward a port:</li>
+</ul>
+<pre><code class="language-sh">make run QEMU_ARGS='-M pseries -cpu power8 -m 512M -nographic -nic user,model=spapr-vlan,hostfwd=tcp:127.0.0.1:2323-:23'
+telnet 127.0.0.1 2323      # or: nc 127.0.0.1 2323
+</code></pre>
+<p><code>make check-network</code> pings QEMU's gateway and DNS addresses and sends UDP
+datagrams through a host forward; <code>make check-remote-console</code> signs on,
+runs commands and reconnects over TCP. Unlike IBM i there is no TCP/IP
+configuration (no lines, interfaces, routes or host tables), no DHCP, DNS
+client or IPv6, no Telnet server with its own interactive jobs, and no
+encryption: the remote console is a plain-text copy of the one console
+session, so a password typed there crosses the network in clear, and a
+session left signed on stays signed on after the connection closes (the
+next connection must give the password). Do not expose the port beyond
+your own machine.</p><h2 id="security">Security</h2>
+<div class="callout"><b>Plain text:</b> the remote console and 5250 sessions are not encrypted, and a password typed there crosses the connection in clear. Forward the ports to 127.0.0.1 only.</div>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="jobs.html">← 9. Jobs and command scripts</a><a class="next" href="stream-files.html">11. Stream files and the editor →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

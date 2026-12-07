@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Starting and signing on — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a class="selected" aria-current="page" href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 2</p><h1>Starting and signing on</h1>
+<p class="lead">Boot Open400i, sign on for the first time, and find your way around the console.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#starting-open400i">Starting Open400i</a><a href="#the-profiles-on-a-new-disk">The profiles on a new disk</a><a href="#signing-on-for-the-first-time">Signing on for the first time</a><a href="#password-rules-and-lockout">Password rules and lockout</a><a href="#the-console">The console</a><a href="#using-a-5250-emulator">Using a 5250 emulator</a><a href="#signing-off-and-leaving-qemu">Signing off and leaving QEMU</a><a href="#changing-the-guest-memory">Changing the guest memory</a></nav><h2 id="starting-open400i">Starting Open400i</h2>
+<p>From a release folder, run <code>./run.sh</code>. From a source tree:</p>
+<pre><code class="language-bash">make check-toolchain
+make
+make run
+</code></pre>
+<p>QEMU starts in the current terminal with a text console. The firmware takes 20 to 40 seconds under emulation, then the kernel prints its start-up checks. The first line is <code>Open400i 0.6.0 booted on QEMU pseries</code>, and the last asks you to sign on.</p><h2 id="the-profiles-on-a-new-disk">The profiles on a new disk</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Number</th>
+<th>Class</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>STUDENT</code></td>
+<td>1</td>
+<td>User</td>
+<td>Everyday work and the tutorials</td>
+</tr>
+<tr>
+<td><code>GUEST</code></td>
+<td>2</td>
+<td>User</td>
+<td>A second user, to try messages and authority</td>
+</tr>
+<tr>
+<td><code>SECADM</code></td>
+<td>3</td>
+<td>Security administrator</td>
+<td>Managing profiles, passwords and the system</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>STUDENT</code> and <code>GUEST</code> share the training group, so you can try group authority between them.</p><h2 id="signing-on-for-the-first-time">Signing on for the first time</h2>
+<ol>
+<li>At the sign-on prompt, type <code>STUDENT</code> (or <code>1</code>) and press Enter.</li>
+<li>Because the profile has no password yet, Open400i asks you to choose one: type it, press Enter, and type it again. Passwords are 4 to 64 characters.</li>
+<li>You are signed on and see the <code>Open400i&gt;</code> prompt, the program catalog, and how many new messages are waiting.</li>
+</ol>
+<p>Later sign-ons ask for the password. Whoever reaches the console first chooses each profile's password, so on a shared machine sign on as <code>SECADM</code> early and choose its password yourself.</p><h2 id="password-rules-and-lockout">Password rules and lockout</h2>
+<ul>
+<li>Three wrong passwords in a row disable an ordinary profile. An administrator re-enables it with <code>CHGUSRPRF name ENABLE</code>.</li>
+<li>Administrators are never disabled automatically.</li>
+<li>A password cannot be one of your last three.</li>
+<li>An administrator can set rules for length, digits and expiry with <code>CHGPWDRULE</code>; <code>DSPPWDRULE</code> shows them.</li>
+<li>Change your own password at any time with <code>CHGPWD</code>.</li>
+</ul><h2 id="the-console">The console</h2>
+<p>After sign-on, type commands at <code>Open400i&gt;</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Try</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HELP</code></td>
+<td>List every command with its syntax (<code>HELP SQL</code>, <code>HELP SCRIPT</code> for those areas)</td>
+</tr>
+<tr>
+<td><code>MENU</code></td>
+<td>Open the numbered menus (chapter 4)</td>
+</tr>
+<tr>
+<td><code>DSPSYSSTS</code></td>
+<td>See the system status</td>
+</tr>
+<tr>
+<td><code>DSPTIME</code></td>
+<td>See the date and time (UTC)</td>
+</tr>
+<tr>
+<td><code>ABOUT</code></td>
+<td>Read about Open400i</td>
+</tr>
+<tr>
+<td><code>SIGNOFF</code></td>
+<td>Sign off and stop the system</td>
+</tr>
+</tbody>
+</table></div>
+<p>A number on its own runs that entry of the program catalog listed after sign-on.</p><h2 id="using-a-5250-emulator">Using a 5250 emulator</h2>
+<p>The full-screen sign-on and menus look best in a 5250 terminal emulator. Forward port 5250 to your own machine and connect:</p>
+<pre><code class="language-sh">make run QEMU_ARGS='-M pseries -cpu power8 -m 512M -nographic -nic user,model=spapr-vlan,hostfwd=tcp:127.0.0.1:5250-:5250'
+tn5250 127.0.0.1:5250
+</code></pre>
+<p>In tn5250j, create a session for host <code>127.0.0.1</code>, port <code>5250</code>. <code>run.sh</code> in a release already forwards the port. The 5250 session shares the one console session: what you do there is what the serial console sees.</p><h2 id="signing-off-and-leaving-qemu">Signing off and leaving QEMU</h2>
+<p>Type <code>SIGNOFF</code> (or choose option 90 on the main menu). Then press <strong>Ctrl-A</strong>, release the keys, and press <strong>X</strong> to leave QEMU. Everything you made is kept on the disk image (<code>build/open400i-data.img</code>, or <code>open400i-disk.img</code> in a release folder) for the next boot.</p><h2 id="changing-the-guest-memory">Changing the guest memory</h2>
+<p>QEMU starts with 512 MiB by default. To try another size, pass the same value
+to the kernel build and QEMU run; the current FDT validator uses that value as
+the guest RAM boundary. Use at least 320 MiB: programs run at their own
+physical addresses from 256 MiB to 320 MiB (up to 62 MiB of program and
+memory, then a 1 MiB stack). Clean before rebuilding so the bound is updated. For
+example, to use 1 GiB:</p>
+<pre><code class="language-bash">make clean
+make QEMU_RAM_MIB=1024
+make check-boot QEMU_RAM_MIB=1024
+</code></pre>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="introduction.html">← 1. Introduction</a><a class="next" href="first-session.html">3. Tutorial: your first session →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>
