@@ -1,8 +1,35 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QEMU — Open400i</title><link rel="stylesheet" href="../assets/site.css"></head><body><header class="doc-head"><a class="brand" href="../index.html"><img src="../assets/open400i-logo.png" alt="Open400i home"></a><span>DOCUMENTATION / 03</span></header><div class="docs-layout"><aside class="sidebar"><b>DOCUMENTATION</b><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a class="selected" href="qemu.html">Run in QEMU</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference & glossary</a></aside><main class="doc-content"><p class="kicker">03 / EMULATION</p><h1>Run in QEMU</h1><p class="lead">The target machine is QEMU's PowerPC server platform, <code>pseries</code>, with a POWER8 CPU model.</p><h2>Confirm QEMU support</h2><pre><code>qemu-system-ppc64 --version
-qemu-system-ppc64 -machine help
-qemu-system-ppc64 -cpu help</code></pre><h2>Use the project launcher</h2><p>If the repository defines a QEMU launch target, use that rather than duplicating its device and image settings:</p><pre><code>make run-qemu</code></pre><p>The exact target name and required image are defined by the current Makefile. If this target is absent, inspect the Makefile and README for the project's current launcher.</p><h2>Typical QEMU configuration</h2><p>The following is a configuration outline, not a guaranteed drop-in command. The kernel or firmware image path and device options must match the build output.</p><pre><code>qemu-system-ppc64 \\
-  -machine pseries \\
-  -cpu POWER8 \\
-  -m 512M \\
-  -nographic \\
-  -kernel path/to/your-kernel-image</code></pre><h2>Debugging checklist</h2><ul><li>Verify the image exists and is built for PPC64 big-endian.</li><li>Check that the selected QEMU binary supports <code>pseries</code>.</li><li>Capture the complete boot log, including early firmware output.</li><li>Change one machine option at a time when diagnosing boot failures.</li></ul><div class="callout">A QEMU boot proves only that the current boot path works in that configuration. It does not establish IBM i compatibility.</div></main></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Run in QEMU — Open400i</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 03</span><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a class="selected" aria-current="page" href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a href="about.html">About</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">03 / EMULATION</p><h1>Run in QEMU</h1>
+<p class="lead">Open400i runs only as a QEMU guest. These are the settings the checks use; anything else is untested.</p>
+<h2>Machine</h2>
+<div class="table-wrap"><table><thead><tr><th>Setting</th><th>Value</th><th>Notes</th></tr></thead><tbody><tr><td>Machine</td><td><code>-M pseries</code></td><td>Hypervisor calls for console, storage, LAN and memory translation</td></tr><tr><td>CPU</td><td><code>-cpu power8</code></td><td>Big-endian. One CPU; other models untested</td></tr><tr><td>Memory</td><td><code>-m 512M</code></td><td>Must match the kernel build (<code>QEMU_RAM_MIB</code>)</td></tr><tr><td>Console</td><td><code>-nographic</code></td><td>PAPR virtual terminal</td></tr><tr><td>Firmware</td><td>QEMU's SLOF</td><td>Loads <code>-kernel build/open400i.elf</code></td></tr><tr><td>Accelerator</td><td>TCG</td><td>KVM on a POWER host is untested</td></tr></tbody></table></div>
+<h2>Storage</h2>
+<p>One raw disk on the virtual SCSI adapter, 256 MiB, as a sparse file:</p>
+<pre><code>-drive file=DISK.img,if=scsi,format=raw</code></pre>
+<p>The object store uses the first 12 MiB and stream files use the rest. <code>tools/seed_qemu_disk.py</code> writes a fresh disk with the sample program catalog.</p>
+<h2>Network</h2>
+<p>The guest has a fixed address, 10.0.2.15/24 with gateway 10.0.2.2, which matches QEMU user networking. Services: ICMP echo, UDP echo on port 7, a plain-text remote console on TCP 23 and 5250 sessions on TCP 5250, one TCP connection at a time. Forward them to 127.0.0.1 only:</p>
+<pre><code>make run QEMU_ARGS='-M pseries -cpu power8 -m 512M -nographic \
+  -nic user,model=spapr-vlan,hostfwd=tcp:127.0.0.1:2323-:23,hostfwd=tcp:127.0.0.1:5250-:5250'</code></pre>
+<div class="callout"><b>Security:</b> nothing on the network is encrypted. Passwords cross the connection in clear text. Never forward these ports to an address other machines can reach.</div>
+<h2>Debugging checklist</h2>
+<ul><li>Allow 80 to 150 seconds per boot under TCG.</li><li>Capture the whole boot log, including firmware output (<code>make check-boot</code> writes <code>build/qemu-boot.log</code>).</li><li>If another QEMU holds the test disk open, pass <code>QEMU_TEST_DISK=/tmp/other.img</code>.</li><li>Change one machine option at a time.</li></ul>
+<p><a class="text-link" href="5250.html">Next: 5250 green screen →</a></p>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

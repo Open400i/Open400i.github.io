@@ -1,1 +1,42 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Core concepts — Open400i</title><link rel="stylesheet" href="../assets/site.css"></head><body><header class="doc-head"><a class="brand" href="../index.html"><img src="../assets/open400i-logo.png" alt="Open400i home"></a><span>DOCUMENTATION / 05</span></header><div class="docs-layout"><aside class="sidebar"><b>DOCUMENTATION</b><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="architecture.html">System architecture</a><a class="selected" href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference & glossary</a></aside><main class="doc-content"><p class="kicker">05 / CONCEPTS</p><h1>Core concepts</h1><p class="lead">A shared vocabulary for the operating environment being designed.</p><h2>Objects and libraries</h2><p>An object is a named system-managed entity with a type and defined operations. Libraries are intended to provide a namespace and organization mechanism for objects. Exact object types, persistence rules and APIs must be defined by the implementation.</p><h2>Jobs</h2><p>A job represents a unit of scheduled or interactive work. A future job subsystem may manage job descriptions, queues, execution state, logging and resource limits.</p><h2>Command environment</h2><p>A CL-inspired command processor is a planned administrative and scripting interface. Command syntax, parameter rules, messages and program invocation need their own specifications.</p><h2>Integrated database</h2><p>A relational database with SQL support is a project goal. Transaction semantics, catalog structure, storage integration and concurrency behavior remain implementation decisions.</p><h2>Single-level-storage inspiration</h2><p>IBM i's single-level storage is an important architectural inspiration. Reproducing its semantics is substantially more involved than mapping guest virtual addresses to host memory; persistence, addressing, protection and object identity all matter.</p><h2>5250-style interaction</h2><p>A 5250-inspired interface aims to support screen-oriented interaction and field-based workflows. It is not the same thing as implementing the full IBM 5250 protocol.</p></main></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Core concepts — Open400i</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 07</span><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a class="selected" aria-current="page" href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a href="about.html">About</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">07 / CONCEPTS</p><h1>Core concepts</h1>
+<p class="lead">What each idea means in Open400i today. Names are familiar; the behaviour is Open400i's own and much smaller.</p>
+<h2 id="objects">Objects and libraries</h2>
+<p>An object is a named value, <code>LIBRARY/NAME</code>, kept in the object store. <code>CRTLIB</code>, <code>CRTOBJ</code>, <code>DSPOBJ</code>, <code>WRKLIB</code>, <code>WRKOBJ</code> and <code>DLTOBJ</code> manage them. Each object records its owner and group. Up to 128 objects of up to 64 KiB fit in the store; bigger byte data goes in stream files.</p>
+<h2 id="security">Profiles and authority</h2>
+<p>Up to 8 profiles, each a user or a security administrator, with a group, password rules, expiry and a password history. The owner of an object can grant <code>*USE</code> or <code>*CHANGE</code> to <code>*PUBLIC</code>, the group or a named profile with <code>GRTOBJAUT</code>, or secure it with an authorization list (<code>CRTAUTL</code>, <code>ADDAUTLE</code>). Authority only ever adds access. Security events go to a checksummed audit log (<code>DSPAUDLOG</code>).</p>
+<h2 id="jobs">Jobs and scripts</h2>
+<p>A job runs a catalog program or a command script. <code>SBMJOB</code> queues it and <code>RUNJOB</code> runs the queue; <code>RUNJOB *ALL MAXACT(n)</code> takes turns between scripts. Scripts use a CL-like language with variables, IF/ELSE, loops, SELECT, MONITOR and decimal arithmetic. Job logs survive a reboot (<code>WRKJOBH</code>, <code>DSPJOB</code>).</p>
+<h2 id="commands">Commands</h2>
+<p>The shell accepts Open400i's own commands, many named after familiar ones: <code>WRKLIB</code>, <code>CRTPF</code>, <code>SNDMSG</code>, <code>SAVLIB</code> and so on. They do not take IBM i parameters. <code>HELP</code> lists them, and menu option 7 shows them all.</p>
+<h2 id="messages">Messages</h2>
+<p>Each profile has a message queue of 8 messages. <code>SNDMSG TOUSR(profile|*ALL)</code> sends, <code>DSPMSG</code> lists, and finished batch jobs leave a completion message. Scripts can ask the operator an inquiry with <code>SNDUSRMSG ... MSGRPY(&amp;R)</code>. In a 5250 session unread messages light the message-waiting indicator.</p>
+<h2 id="database">Record files and SQL</h2>
+<p>A record file holds fixed-length records with relative record numbers, and may have typed fields (text, zoned numbers, dates, times, timestamps) and one unique key: <code>CRTPF</code>, <code>ADDRCD</code>, <code>CHGRCD</code>, <code>DSPPFM</code>. The <code>SQL</code> command runs CREATE and DROP TABLE, INSERT, SELECT with WHERE, ORDER BY and aggregates, UPDATE, DELETE, and one-table BEGIN, COMMIT and ROLLBACK over them.</p>
+<pre><code>SQL CREATE TABLE SHOP/ITEMS (ID INT PRIMARY KEY, NAME CHAR(12), PRICE DECIMAL(7), ADDED DATE)
+SQL INSERT INTO SHOP/ITEMS VALUES (1, 'apple', 120, '2026-12-01')
+SQL SELECT NAME, PRICE FROM SHOP/ITEMS WHERE PRICE &gt; 100 ORDER BY PRICE DESC</code></pre>
+<p>Data queues (FIFO and keyed) and save files (<code>SAVLIB</code>, <code>RSTLIB</code>) work on the same store.</p>
+<h2 id="network">Networking</h2>
+<p>A driver for the pseries virtual LAN and a small IPv4 stack: ARP, ICMP echo, UDP echo, and one TCP connection at a time for the remote console (port 23) or a 5250 session (port 5250). <code>NETSTAT</code> and <code>PING</code> show it working.</p>
+<h2 id="rpg">Languages</h2>
+<p>C, COBOL and RPG compile inside the system. See <a href="languages.html">C, COBOL &amp; RPG</a>.</p>
+<p><a class="text-link" href="roadmap.html">Next: Roadmap →</a></p>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

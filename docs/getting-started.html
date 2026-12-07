@@ -1,7 +1,47 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Getting started — Open400i</title><link rel="stylesheet" href="../assets/site.css"></head><body><header class="doc-head"><a class="brand" href="../index.html"><img src="../assets/open400i-logo.png" alt="Open400i home"></a><span>DOCUMENTATION / 01</span></header><div class="docs-layout"><aside class="sidebar"><b>DOCUMENTATION</b><a href="index.html">Overview</a><a class="selected" href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference & glossary</a></aside><main class="doc-content"><p class="kicker">01 / SETUP</p><h1>Getting started</h1><p class="lead">Prepare an Ubuntu development host for the Open400i PPC64 big-endian target.</p><h2>Development target</h2><ul><li>Host OS: Ubuntu Linux on x86-64</li><li>Cross compiler: <code>powerpc64-linux-gnu-gcc</code></li><li>Target ABI: PPC64 big-endian</li><li>Virtual machine: QEMU <code>pseries</code></li><li>Emulated CPU: POWER8</li><li>Build system: GNU Make</li></ul><h2>Install the toolchain</h2><pre><code>sudo apt update
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Getting started — Open400i</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 01</span><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><a href="index.html">Overview</a><a class="selected" aria-current="page" href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a href="about.html">About</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">01 / SETUP</p><h1>Getting started</h1>
+<p class="lead">Prepare an Ubuntu host, build the kernel, boot it in QEMU and sign on.</p>
+<h2>Development target</h2>
+<ul><li>Host: Ubuntu Linux on x86-64</li><li>Cross compiler: <code>powerpc64-linux-gnu-gcc</code> (big-endian ELFv2)</li><li>Guest: QEMU <code>pseries</code> machine, POWER8 CPU, 512 MiB RAM</li><li>Build system: GNU Make</li><li>Tested with QEMU 10.2.1 and its bundled SLOF firmware</li></ul>
+<h2>Get the source</h2>
+<pre><code>git clone https://github.com/MikeWylde/Open400i.git
+cd Open400i</code></pre>
+<h2>Install the toolchain</h2>
+<pre><code>sudo apt update
 sudo apt install build-essential make git \
   gcc-powerpc64-linux-gnu binutils-powerpc64-linux-gnu \
-  qemu-system-ppc</code></pre><p>Package names can vary by Ubuntu release. If a package is unavailable, check your distribution's package index for the equivalent cross-compiler and QEMU system package.</p><h2>Check the compiler and emulator</h2><pre><code>powerpc64-linux-gnu-gcc -dumpmachine
-powerpc64-linux-gnu-gcc --version
-qemu-system-ppc64 --version</code></pre><p>The compiler target should report <code>powerpc64-linux-gnu</code>. The project has previously been tested with GCC 15.2 and QEMU 10.2.1; your installed versions may differ.</p><h2>Get the source</h2><pre><code>git clone &lt;YOUR-OPEN400i-REPOSITORY-URL&gt;
-cd &lt;repository-directory&gt;</code></pre><p>Replace the placeholder with the repository's actual clone URL. Then inspect the project README and Makefile before building.</p><div class="callout">Do not assume that every subsystem described in this handbook is already implemented. Open400i is being developed incrementally.</div><p><a class="text-link" href="build.html">Next: Build the project →</a></p></main></div></body></html>
+  qemu-system-ppc</code></pre>
+<p>Package names can vary between Ubuntu releases. QEMU must provide <code>qemu-system-ppc64</code>.</p>
+<h2>Build and boot</h2>
+<pre><code>make check-toolchain
+make
+make run</code></pre>
+<p><code>make</code> writes the kernel to <code>build/open400i.elf</code>. <code>make run</code> starts QEMU in the current terminal with a text console and attaches the data disk <code>build/open400i-data.img</code>. The firmware takes 20 to 40 seconds to start under emulation. The first kernel line is:</p>
+<pre><code>Open400i 0.6.0 booted on QEMU pseries</code></pre>
+<h2>Sign on</h2>
+<p>A new disk has three profiles: <code>STUDENT</code>, <code>GUEST</code> and the security administrator <code>SECADM</code>. Type a profile name (or its number) and press Enter. The first time, you choose that profile's password; later boots ask for it. Whoever reaches the console first chooses the passwords, so sign on as <code>SECADM</code> early on a shared machine.</p>
+<p>After sign-on, try <code>HELP</code>, <code>MENU</code>, <code>WRKLIB</code>, <code>DSPSYSSTS</code> or <code>SIGNOFF</code>. To leave QEMU, press <b>Ctrl-A</b>, release the keys, then press <b>X</b>.</p>
+<h2>Use a 5250 emulator</h2>
+<p>To get the full-screen sign-on and menus, forward port 5250 and connect an emulator such as tn5250 or tn5250j to <code>127.0.0.1:5250</code>. See <a href="5250.html">5250 green screen</a>.</p>
+<h2>Release archive</h2>
+<p><code>make release</code> builds <code>build/open400i-0.6.0.tar.gz</code>: the kernel, a fresh 256 MiB data disk with the sample programs, a <code>run.sh</code> that starts QEMU with the supported settings (remote console on 127.0.0.1:2323, 5250 on 127.0.0.1:5250), the documents and a <code>SHA256SUMS</code> file.</p>
+<div class="callout">These are local learning credentials and plain-text network services. Do not use real passwords and never expose the forwarded ports beyond 127.0.0.1.</div>
+<p><a class="text-link" href="build.html">Next: Build the project →</a></p>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

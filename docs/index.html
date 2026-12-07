@@ -1,9 +1,38 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Documentation — Open400i</title><link rel="stylesheet" href="../assets/site.css"></head><body>
-<header class="doc-head"><a class="brand" href="../index.html"><img src="../assets/open400i-logo.png" alt="Open400i home"></a><span>DOCUMENTATION / 00</span></header>
-<div class="docs-layout"><aside class="sidebar"><b>DOCUMENTATION</b><a class="selected" href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference & glossary</a></aside>
-<main class="doc-content"><p class="kicker">OPEN400i / HANDBOOK</p><h1>Documentation</h1><p class="lead">A practical guide to building and understanding an independent AS/400-inspired operating environment.</p>
-<div class="callout"><b>Project status:</b> Early-stage development. Features described as planned or exploratory are not necessarily implemented. Consult the source tree and current build output for the actual state.</div>
-<h2>Start here</h2><div class="doc-cards"><a href="getting-started.html"><b>01 / Getting started</b><span>Prerequisites and first checkout.</span></a><a href="build.html"><b>02 / Build</b><span>Cross-compiler and Make targets.</span></a><a href="qemu.html"><b>03 / Run in QEMU</b><span>Launch the PPC64 guest.</span></a><a href="architecture.html"><b>04 / Architecture</b><span>Layers, boundaries and design goals.</span></a></div>
-<h2>Documentation principles</h2><ul><li>Separate implemented behavior from planned design.</li><li>Prefer reproducible commands over assumptions.</li><li>Document compatibility limitations clearly.</li><li>Use public documentation and independently developed implementations.</li></ul>
-<p class="note">This documentation is a starter handbook. Update command names and paths to match the actual repository as the implementation evolves.</p>
-</main></div><footer><div class="wrap footer-inner"><strong>OPEN400i</strong><a href="../index.html">← Back to home</a></div></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Documentation — Open400i</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 00</span><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><a class="selected" aria-current="page" href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a href="about.html">About</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">OPEN400i / HANDBOOK</p><h1>Documentation</h1>
+<p class="lead">A practical guide to building, running and exploring Open400i, an independent learning operating system in the AS/400 tradition.</p>
+<div class="callout"><b>Status, version 0.6.0:</b> Open400i boots on QEMU pseries and has an object store, user profiles and authority, CL-style commands and batch jobs, messages, record files with an SQL subset, a network stack, 5250 sessions with a sign-on display, menus and work-with screens, and compilers for C, COBOL and RPG that run inside the system. It is a learning system: it is not safe for real data and it is not compatible with IBM i.</div>
+<h2>Start here</h2>
+<div class="doc-cards">
+<a href="getting-started.html"><b>01 / Getting started</b><span>Install the tools, build, boot and sign on.</span></a>
+<a href="build.html"><b>02 / Build</b><span>Make targets, checks and the release archive.</span></a>
+<a href="qemu.html"><b>03 / Run in QEMU</b><span>Supported machine, disk and network settings.</span></a>
+<a href="5250.html"><b>04 / 5250 green screen</b><span>Sign-on, menus, work-with and message screens.</span></a>
+<a href="languages.html"><b>05 / C, COBOL &amp; RPG</b><span>Compile and run programs inside Open400i.</span></a>
+<a href="architecture.html"><b>06 / Architecture</b><span>Kernel, storage, services and program ABI.</span></a>
+<a href="concepts.html"><b>07 / Core concepts</b><span>Objects, profiles, jobs, messages, SQL.</span></a>
+<a href="roadmap.html"><b>08 / Roadmap</b><span>Milestones and what is still missing.</span></a>
+<a href="reference.html"><b>09 / Reference</b><span>Commands, differences from IBM i, glossary.</span></a>
+</div>
+<h2>Documentation principles</h2>
+<ul><li>Describe what is implemented and checked, and say plainly what is missing.</li><li>Prefer reproducible commands over assumptions.</li><li>State compatibility limits clearly: borrowed names do not mean borrowed behaviour.</li><li>Use only public documentation and independently written code.</li></ul>
+<p class="note">The <a href="https://github.com/MikeWylde/Open400i" target="_blank" rel="noreferrer">repository</a> README and <code>docs/</code> folder are the authoritative and most detailed source. These pages summarise them.</p>
+<p><a class="text-link" href="getting-started.html">Next: Getting started →</a></p>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>About — Open400i</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 10</span><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a class="selected" aria-current="page" href="about.html">About</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">10 / ABOUT</p><h1>About Open400i</h1>
+<p class="lead">Open400i is an independent, open-source learning operating system in the AS/400 tradition, written from scratch for QEMU's 64-bit PowerPC machine.</p>
+<h2>Why it exists</h2>
+<p>The AS/400 and its descendants shaped how a generation of businesses ran: objects in libraries, work-with screens, job queues, message queues, an integrated database and languages such as RPG and COBOL. Those ideas are rarely taught today, and the real systems are out of reach for most learners. Open400i gives you a small system you can build, boot, read and change on an ordinary PC, so you can learn those ideas hands-on.</p>
+<h2>How it is built</h2>
+<ul>
+<li><b>Original code.</b> The kernel, the 5250 server, the C compiler occ and the RPG compiler rpgc are written for Open400i and released under the MIT License. GnuCOBOL is used unchanged under its own license and downloaded only when you build it.</li>
+<li><b>Public sources only.</b> Designs come from public standards and documentation. No IBM code, manuals, licensed programs or proprietary formats are used.</li>
+<li><b>Honest about limits.</b> Familiar names are borrowed so ideas are easy to recognise; the behaviour is Open400i's own and is documented, including what is missing.</li>
+<li><b>Checked.</b> Each feature has a check that boots QEMU and drives the system, and release archives are reproducible byte for byte.</li>
+</ul>
+<h2 id="author">About the author</h2>
+<!-- AUTHOR-BIO: replace this paragraph with the author's own short bio. -->
+<p>Open400i is designed and built by Mihai-Nicolae Popescu, an engineer in Bucharest, Romania, working as a mainframe system programmer, with experience in RISC-V CPU design verification, mainframe DevOps system engineering, technical support and telecom service engineering, and doctoral research at the Politehnica University of Bucharest.</p>
+<p><a class="neon-button cyan" href="https://www.linkedin.com/in/popescumihai92/" target="_blank" rel="noreferrer">in · CONNECT ON LINKEDIN ↗</a></p>
+<h2 id="in-system">Inside the system</h2>
+<p>The same information is on the green screen: main menu option 8 (or the <code>ABOUT</code> command) shows About Open400i, and option 9 (or <code>SUPPORT</code>) shows how to support the project. The sign-on display carries the MIT License line.</p>
+<h2 id="support">Support the project</h2>
+<p>Open400i is free and built in spare time. If you enjoy it, you can support the project with a donation.</p>
+<p><a class="neon-button yellow donate-link" href="about.html#support">♥ SUPPORT THIS PROJECT &amp; DONATE</a></p>
+<h2 id="license">License</h2>
+<p>Open400i is released under the <b>MIT License</b>: you may use, copy, change and share it, including commercially, as long as the copyright and license notice stay with it. It comes with no warranty.</p>
+<p>The source tree and release archive include the <a href="https://github.com/MikeWylde/Open400i/blob/HEAD/LICENSE" target="_blank" rel="noreferrer"><code>LICENSE</code></a> file and <a href="https://github.com/MikeWylde/Open400i/blob/HEAD/THIRD_PARTY_NOTICES.md" target="_blank" rel="noreferrer"><code>THIRD_PARTY_NOTICES.md</code></a>. Third-party components keep their own licenses. GnuCOBOL and GMP are not in the repository or the release archive: <code>make cobol</code> downloads and builds them on your machine.</p>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Used for</th><th>License</th></tr></thead><tbody><tr><td>GnuCOBOL 3.2 compiler (cobc)</td><td>Compiling COBOL inside Open400i</td><td>GNU GPL v3 or later</td></tr><tr><td>GnuCOBOL run-time library (libcob)</td><td>Linked into COBOL programs</td><td>GNU LGPL v3 or later</td></tr><tr><td>GMP 6.3.0</td><td>Decimal arithmetic for COBOL</td><td>GNU LGPL v3 or GNU GPL v2 (or later versions)</td></tr></tbody></table></div>
+<h2>Get involved</h2>
+<p>Try it, read the code, and send ideas or fixes through the project's GitHub repository: <a href="https://github.com/MikeWylde/Open400i" target="_blank" rel="noreferrer">github.com/MikeWylde/Open400i</a>.</p>
+<p class="note">Open400i is not affiliated with, endorsed by or sponsored by IBM, contains no IBM code, and is not compatible with IBM i. AS/400 and IBM i are trademarks of IBM.</p>
+
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

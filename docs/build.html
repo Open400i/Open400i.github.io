@@ -1,4 +1,37 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build — Open400i</title><link rel="stylesheet" href="../assets/site.css"></head><body><header class="doc-head"><a class="brand" href="../index.html"><img src="../assets/open400i-logo.png" alt="Open400i home"></a><span>DOCUMENTATION / 02</span></header><div class="docs-layout"><aside class="sidebar"><b>DOCUMENTATION</b><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a class="selected" href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference & glossary</a></aside><main class="doc-content"><p class="kicker">02 / COMPILATION</p><h1>Build the project</h1><p class="lead">Use the repository Makefile as the authoritative source for supported targets.</p><h2>Inspect available targets</h2><pre><code>make help</code></pre><p>If the Makefile does not provide a help target, inspect it directly:</p><pre><code>grep -nE '^[a-zA-Z0-9_.-]+:' Makefile</code></pre><h2>Validate the toolchain</h2><pre><code>make show-toolchain
-make check-toolchain</code></pre><p>These are project-specific targets and should exist in the current Open400i Makefile. If they have been renamed, use the target names present in your checkout.</p><h2>Build</h2><pre><code>make</code></pre><p>Read the compiler output carefully. A successful host build is not proof that the guest image boots; compilation, linking, image creation and emulation are separate stages.</p><h2>Useful diagnostics</h2><pre><code>powerpc64-linux-gnu-gcc -dumpmachine
-powerpc64-linux-gnu-ld --version
-make -n</code></pre><p><code>make -n</code> prints the commands Make would run without executing them. Avoid deleting build outputs until you know whether they contain useful test artifacts.</p><p><a class="text-link" href="qemu.html">Next: Run in QEMU →</a></p></main></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Build the project — Open400i</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 02</span><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a class="selected" aria-current="page" href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a href="about.html">About</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">02 / COMPILATION</p><h1>Build the project</h1>
+<p class="lead">The Makefile is the source of truth. These are the targets you will use most.</p>
+<h2>Main targets</h2>
+<div class="table-wrap"><table><thead><tr><th>Target</th><th>What it does</th></tr></thead><tbody><tr><td><code>make check-toolchain</code></td><td>Checks the cross compiler, linker and QEMU are on <code>PATH</code></td></tr><tr><td><code>make</code></td><td>Builds the kernel, <code>build/open400i.elf</code></td></tr><tr><td><code>make run</code></td><td>Boots it in QEMU with the run disk (grows an older disk to 256 MiB)</td></tr><tr><td><code>make check-boot</code></td><td>Automated boot: banner, device tree, memory, storage, object store, a user program</td></tr><tr><td><code>make release</code></td><td>Builds the reproducible release archive and prints its SHA-256</td></tr><tr><td><code>make check-reproducible</code></td><td>Builds the release twice from differently named directories and compares them byte for byte</td></tr><tr><td><code>make cobol</code></td><td>Downloads and builds GnuCOBOL and GMP for Open400i (about a minute); they are not in the repository</td></tr><tr><td><code>make rpg</code></td><td>Builds the RPG compiler rpgc and its run-time library with occ</td></tr></tbody></table></div>
+<h2>Checks</h2>
+<p>Each subsystem has its own check that boots QEMU and drives the console. A few of them:</p>
+<div class="table-wrap"><table><thead><tr><th>Check</th><th>Covers</th></tr></thead><tbody><tr><td><code>make check-object-storage</code></td><td>A torn record between boots; the last committed value survives</td></tr><tr><td><code>make check-object-authority</code></td><td>Owner, group, public and private authority across fourteen boots</td></tr><tr><td><code>make check-sql</code></td><td>Create, query and restore a small database from a remote console</td></tr><tr><td><code>make check-network</code></td><td>ARP, ICMP echo and UDP echo</td></tr><tr><td><code>make check-5250</code></td><td>Sign-on, menus, a display file, work-with and message screens, with a Python 5250 client</td></tr><tr><td><code>make check-5250-emulator</code></td><td>Signs on and runs a menu option with the real tn5250 program (skipped if missing)</td></tr><tr><td><code>make check-occ</code></td><td>The C compiler, including rebuilding itself inside Open400i</td></tr><tr><td><code>make check-cobol</code></td><td>Compiles and runs COBOL examples inside Open400i</td></tr><tr><td><code>make check-rpg-model</code>, <code>make check-rpg</code></td><td>RPG examples on the host and inside Open400i</td></tr><tr><td><code>make check-storage-error</code></td><td>Fails single disk writes on purpose and checks the system carries on</td></tr></tbody></table></div>
+<h2>Changing guest RAM</h2>
+<p>The kernel is built for the RAM size QEMU gives it (512 MiB by default, at least 320 MiB). Pass the same value to both:</p>
+<pre><code>make clean
+make QEMU_RAM_MIB=1024
+make check-boot QEMU_RAM_MIB=1024</code></pre>
+<h2>Useful diagnostics</h2>
+<pre><code>powerpc64-linux-gnu-gcc -dumpmachine
+qemu-system-ppc64 --version
+make -n</code></pre>
+<p><code>make -n</code> prints the commands Make would run without running them.</p>
+<p><a class="text-link" href="qemu.html">Next: Run in QEMU →</a></p>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

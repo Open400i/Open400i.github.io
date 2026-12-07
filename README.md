@@ -1,6 +1,8 @@
 # Open400i website
 
-A static, responsive project website and starter documentation set for Open400i.
+A static, responsive project website and documentation set for Open400i, in
+the retro neon style. It works on phones (collapsible menu and sidebars, no
+sideways scrolling), tablets and desktops, and without JavaScript.
 
 ## Preview locally
 
@@ -10,7 +12,8 @@ From this directory:
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000` in your browser.
+Open `http://localhost:8000` in your browser. To check the phone layout, use
+the browser's device toolbar (for example 390 x 844).
 
 ## Publish with GitHub Pages
 
@@ -20,14 +23,28 @@ Open `http://localhost:8000` in your browser.
 4. Choose **Deploy from a branch**, select `main`, and choose `/ (root)` (or the folder where you placed these files).
 5. Save and wait for the Pages deployment to finish.
 
-## Customize before publishing
+## Files
 
-- Update the GitHub link in `index.html` to the actual Open400i source repository.
-- Replace the clone URL placeholder in `docs/getting-started.html`.
-- Keep documentation aligned with the real Makefile, source tree and implemented features.
-- Replace the concept console with a real screenshot when the emulator has a working display.
-- The official Open400i logo is in `assets/open400i-logo.png` and is used in the homepage and documentation headers.
+- `index.html` — home page; `docs/*.html` — the handbook (the docs pages are plain HTML, edit them directly).
+- `assets/site.css` — all styles; the phone layout is in the `max-width:900px` and `max-width:760px` blocks at the end.
+- `assets/site.js` — phone menu button and folding sidebars.
+- `assets/open400i-logo-1200.jpg`, `assets/open400i-logo-640.jpg` — compressed logo used by the pages (the original `open400i-logo.png` is kept as the master).
+- `assets/screens/` — 5250 screenshots copied from the Open400i repository (`docs/images/`).
+
+## Keeping it current
+
+- Content reflects Open400i 0.6.0 and the repository README as of 2026-12-07 (5250 screens, occ, GnuCOBOL, rpgc).
+- When the README or `docs/plan.md` changes, update the status panel in `index.html`, `docs/roadmap.html` and `docs/languages.html`.
+- The source repository is https://github.com/MikeWylde/Open400i; the GitHub buttons and clone commands use it.
+
+## License
+
+Open400i is released under the MIT License. Third-party components it builds or bundles (GnuCOBOL, GMP) keep their own licenses; see the About page.
+
+## Donate link
+
+Set `DONATE_URL` at the top of `assets/site.js`.
 
 ## Important
 
-This is a static website starter. It does not implement or emulate IBM i. Open400i is an independent project and is not affiliated with IBM. The roadmap and console are illustrative, and the documentation distinguishes design goals from verified implementation.
+Open400i is an independent learning system. It is not affiliated with IBM, contains no IBM code and is not compatible with IBM i.

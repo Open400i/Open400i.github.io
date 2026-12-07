@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>C, COBOL &amp; RPG — Open400i</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 05</span><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a class="selected" aria-current="page" href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a href="about.html">About</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">05 / LANGUAGES</p><h1>C, COBOL &amp; RPG</h1>
+<p class="lead">All three compilers run inside Open400i. Keep source in a stream file, compile it with a <code>CRTBND…</code> command and run the program with <code>CALL</code>.</p>
+<h2>Stream files</h2>
+<p>Source files and programs live in stream files: byte files of up to 32 MiB with names such as <code>hello.c</code>, up to 120 of them in their own disk area. A stream file belongs to the profile that wrote it.</p>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>WRKSTMF</code></td><td>Lists the stream files you can read</td></tr><tr><td><code>DSPSTMF name</code></td><td>Shows a stream file</td></tr><tr><td><code>EDTSTMF name</code></td><td>Line editor: L lists, A adds, I n inserts, R n replaces, D n m deletes, S saves, X saves and leaves, Q leaves</td></tr><tr><td><code>DLTSTMF name</code></td><td>Deletes a stream file</td></tr><tr><td><code>CRTBNDC PGM(name) SRCSTMF(file)</code></td><td>Compiles C into <code>NAME.PGM</code></td></tr><tr><td><code>CRTBNDCBL PGM(name) SRCSTMF(file)</code></td><td>Compiles COBOL into <code>NAME.PGM</code></td></tr><tr><td><code>CRTBNDRPG PGM(name) SRCSTMF(file)</code></td><td>Compiles RPG into <code>NAME.PGM</code></td></tr><tr><td><code>CALL name</code></td><td>Runs <code>NAME.PGM</code></td></tr></tbody></table></div>
+<p>From the host, <code>tools/seed_qemu_disk.py --file NAME=PATH</code> puts files on a new disk and <code>tools/stream_files.py IMAGE get NAME OUTPUT</code> copies one out.</p>
+<h2 id="c">C: occ</h2>
+<p>occ is Open400i's own C11 compiler. It writes 64-bit PowerPC ELF programs directly and has its own C library: stdio on stream files, a growing heap, printf with floating point, math, setjmp/longjmp and a small POSIX-like layer. It compiles itself inside Open400i in about 6 seconds, byte for byte the same as the host build.</p>
+<pre><code>Open400i&gt; CRTBNDC PGM(HELLO) SRCSTMF(hello.c)
+Compiling hello.c into program HELLO (stream file HELLO.PGM).
+Open400i&gt; CALL HELLO PARM(World)
+Hello, World, from a program compiled inside Open400i!</code></pre>
+<h2 id="cobol">COBOL: GnuCOBOL</h2>
+<p>GnuCOBOL 3.2, unchanged, and GMP 6.3.0 are built for Open400i by occ. <code>CRTBNDCBL</code> runs cobc inside Open400i to turn COBOL into C, then occ compiles that with the COBOL run-time library. Decimal arithmetic, tables, sequential files, STRING, INSPECT, intrinsic functions and <code>ACCEPT</code> from the console work.</p>
+<pre><code>Open400i&gt; CRTBNDCBL PGM(ORDERS) SRCSTMF(orders.cob)
+Open400i&gt; CALL ORDERS
+Wrote orders.dat, status 00
+DISKETTE     x0010 =          $25.00</code></pre>
+<p>Not yet: indexed files and dynamic CALL. GnuCOBOL and GMP are not shipped with Open400i: <code>make cobol</code> downloads, checks and builds them, and <code>make check-cobol</code> runs the examples in QEMU. They keep their own licenses (GPL for the compiler, LGPL for the run-time library and GMP).</p>
+<h2 id="rpg">RPG: rpgc</h2>
+<p>rpgc is Open400i's own compiler for free-form RPG. It writes C, and occ compiles it with the RPG run-time library.</p>
+<ul>
+<li>CHAR, VARCHAR, PACKED, ZONED, INT and IND variables, constants and arrays</li>
+<li>Data structures as byte areas: QUALIFIED, LIKEDS, subfields with POS, OVERLAY and LEN, zoned, packed and binary numbers in their byte forms</li>
+<li>Procedures with return values and VALUE, CONST and reference parameters; subroutines; program parameters</li>
+<li>IF, DOW, DOU, FOR, SELECT and MONITOR</li>
+<li>Built-in functions including %EDITC, %CHECK, %CHECKR, %SCANRPL, %MAX, %MIN and %SIZE</li>
+<li>READ, CHAIN, SETLL, WRITE, UPDATE and DELETE on record files named with <code>DCL-F name EXTFILE('LIB/FILE')</code>; rpgc reads their fields while compiling</li>
+<li><code>DSPLY</code> with a response variable reads a line from the console</li>
+</ul>
+<pre><code>Open400i&gt; CRTPF DEMO/STOCK FIELDS(ITEM:A6 QTY:S4 PRICE:S7 NOTE:A10) KEYFLD(ITEM)
+Open400i&gt; CRTBNDRPG PGM(STOCK) SRCSTMF(stock.rpgle)
+Open400i&gt; CALL STOCK
+DSPLY  Duplicate key refused: RPG1021
+DSPLY  3 items worth 206.98</code></pre>
+<p>Numbers are scaled 64-bit integers (18 digits) with 128-bit products and quotients. Not yet: the RPG cycle, fixed form, %EDITW, a date type, display files and calls to other programs.</p>
+<h2>Console input</h2>
+<p>COBOL <code>ACCEPT</code>, RPG <code>DSPLY</code> with a response and C <code>fgets(stdin)</code> show <code>Input&gt;</code> and wait for one typed line.</p>
+<div class="callout">Each compiler accepts its own documented subset. Open400i programs are ordinary PPC64 ELF programs, one per compile, with no modules, service programs or binding directories, and source written for other systems may need changes.</div>
+<p><a class="text-link" href="architecture.html">Next: System architecture →</a></p>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

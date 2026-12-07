@@ -1,1 +1,40 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Architecture — Open400i</title><link rel="stylesheet" href="../assets/site.css"></head><body><header class="doc-head"><a class="brand" href="../index.html"><img src="../assets/open400i-logo.png" alt="Open400i home"></a><span>DOCUMENTATION / 04</span></header><div class="docs-layout"><aside class="sidebar"><b>DOCUMENTATION</b><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a class="selected" href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference & glossary</a></aside><main class="doc-content"><p class="kicker">04 / DESIGN</p><h1>System architecture</h1><p class="lead">Open400i is an independent implementation inspired by selected IBM i architectural ideas.</p><h2>Proposed layers</h2><div class="arch-stack"><div><b>Applications</b><span>Native tools and future language runtimes</span></div><div><b>System services</b><span>Jobs, commands, security, database and object APIs</span></div><div><b>Object and storage layer</b><span>Object identity, persistence and access control</span></div><div><b>Machine-dependent layer</b><span>Boot, memory, interrupts, CPU and device interfaces</span></div><div><b>Virtual platform</b><span>QEMU pseries / POWER8 / PPC64 big-endian</span></div></div><h2>Design goals</h2><ul><li>Keep machine-dependent code isolated from higher-level system services.</li><li>Define stable internal interfaces before adding application compatibility.</li><li>Make persistent object metadata explicit and testable.</li><li>Build observability and diagnostics into early subsystems.</li></ul><h2>Compatibility boundary</h2><p>IBM i application compatibility is a separate, long-term engineering challenge. IBM i programs use platform-specific object formats, machine-interface semantics, runtime conventions and system APIs. Ordinary PPC64 ELF support alone is not IBM i binary compatibility.</p><p>Any compatibility layer should be specified and tested independently, with clearly stated supported formats and APIs.</p></main></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>System architecture — Open400i</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 06</span><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a class="selected" aria-current="page" href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a href="about.html">About</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">06 / DESIGN</p><h1>System architecture</h1>
+<p class="lead">A freestanding 64-bit PowerPC kernel with its own storage, services and program interface, all written for Open400i.</p>
+<h2>Layers</h2>
+<div class="arch-stack">
+<div><b>Programs and compilers</b><span>ELF programs; occ, cobc and rpgc running in the guest</span></div>
+<div><b>Sessions</b><span>Serial console, remote console on port 23, 5250 server on port 5250, menus and work-with screens</span></div>
+<div><b>System services</b><span>Command shell and scripts, jobs, messages, profiles and authority, record files, SQL, data queues, audit log</span></div>
+<div><b>Storage</b><span>Object store (checksummed log, two banks), stream files, save files</span></div>
+<div><b>Machine interface</b><span>Own syscall ABI for ELF programs in problem state (MI ABI v1)</span></div>
+<div><b>Kernel and drivers</b><span>Boot, device tree, page allocator, heap, timer, exceptions, vSCSI disk, spapr-vlan LAN, IPv4/TCP</span></div>
+<div><b>Virtual platform</b><span>QEMU pseries, POWER8, PPC64 big-endian, SLOF firmware</span></div>
+</div>
+<h2>Boot</h2>
+<p>SLOF loads <code>open400i.elf</code>. The kernel runs in 64-bit mode. The entry code fixes up the kernel's relocation, finds the device tree in memory, sets up the page allocator and heap, installs exception handlers and the decrementer timer, then starts the disk and LAN drivers, mounts the object store and asks you to sign on.</p>
+<h2>Programs</h2>
+<p>Programs are statically linked PPC64 ELF files. The kernel checks and maps their segments, runs them in problem state with their own address range (up to 62 MiB plus a 1 MiB stack), and serves them through its system calls: console output and input, objects, stream files, record files, memory and clock. One program runs at a time, and a failing program ends only its own job.</p>
+<h2>Storage</h2>
+<p>Objects are named values (<code>LIBRARY/NAME</code>) in a checksummed log on the first 12 MiB of the disk, with two alternating banks and redundant selectors so a crash leaves the last committed state. Files up to 64 KiB are stored as an object and hidden parts written as one group. Stream files of up to 32 MiB use the rest of the 256 MiB disk.</p>
+<h2>Compatibility boundary</h2>
+<p>Open400i borrows names and ideas so they are easy to recognise, but it has no technology-independent machine interface, no single-level storage and no tagged pointers. It does not run IBM i programs and is not compatible with IBM i. See <a href="reference.html#differences">differences from IBM i</a>.</p>
+<p><a class="text-link" href="concepts.html">Next: Core concepts →</a></p>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>
