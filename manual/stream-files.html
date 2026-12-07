@@ -11,11 +11,11 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
 <div class="docs-layout">
-<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a class="selected" aria-current="page" href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a class="selected" aria-current="page" href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><a href="sql.html">15. Embedded SQL in COBOL and RPG</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">16. Command reference</a><a href="message-ids.html">17. Message IDs</a><a href="troubleshooting.html">18. Troubleshooting</a><a href="glossary.html">19. Glossary</a></nav></details>
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 11</p><h1>Stream files and the editor</h1>
 <p class="lead">Byte files for source code, data and compiled programs, and the EDTSTMF line editor.</p>
-<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#stream-files">Stream files</a><a href="#the-edtstmf-line-editor">The EDTSTMF line editor</a></nav><h2 id="stream-files">Stream files</h2>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#stream-files">Stream files</a><a href="#work-with-stream-files">Work with stream files</a><a href="#the-edtstmf-line-editor">The EDTSTMF line editor</a></nav><h2 id="stream-files">Stream files</h2>
 <p>Objects hold at most 64 KiB, so source files and compiled programs live in
 <strong>stream files</strong>: byte files of up to 32 MiB with names such as <code>hello.c</code> or
 <code>src/demo.c</code>, in their own area of the disk (244 MiB, up to 120 files; see
@@ -72,7 +72,59 @@ FILE_READ, FILE_WRITE, FILE_DELETE and FILE_LIST system calls
 a disk image, use <code>python3 tools/stream_files.py IMAGE get NAME OUTPUT</code>.</p>
 <p>The disk is now 256 MiB (64 MiB on 2026-12-06, 12 MiB before; the image is a
 sparse file). <code>make run</code> grows an older run disk to 256 MiB and keeps
-everything on it; a 64 MiB disk still works, with less room for stream files.</p><h2 id="the-edtstmf-line-editor">The EDTSTMF line editor</h2>
+everything on it; a 64 MiB disk still works, with less room for stream files.</p><h2 id="work-with-stream-files">Work with stream files</h2>
+<p>On a 5250 session, <code>WRKSTMF</code> (or main menu option 10, then option 1) opens the <strong>Work with Stream Files</strong> screen. It lists each stream file with its size and owner. Type an option next to one or more files and press Enter:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>Delete the file (<code>DLTSTMF</code>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Display it (<code>DSPSTMF</code>)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Compile it into a program</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Call it: for a <code>NAME.PGM</code> file, runs <code>CALL NAME</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Option 7, Compile</strong> picks the command from the file's extension, and uses the embedded-SQL command when the source holds <code>EXEC SQL</code>. The program is named after the file, without the extension: <code>hello.rpgle</code> becomes <code>HELLO</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Command option 7 runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name.c</code></td>
+<td><code>CRTBNDC PGM(NAME) SRCSTMF(name.c)</code></td>
+</tr>
+<tr>
+<td><code>name.cob</code> or <code>name.cbl</code></td>
+<td><code>CRTBNDCBL PGM(NAME) SRCSTMF(name.cob)</code>, or <code>CRTSQLCBL</code> with <code>EXEC SQL</code></td>
+</tr>
+<tr>
+<td><code>name.rpgle</code></td>
+<td><code>CRTBNDRPG PGM(NAME) SRCSTMF(name.rpgle)</code>, or <code>CRTSQLRPG</code> with <code>exec sql</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The part before the dot must be 1 to 10 letters or digits, starting with a letter; other files get a note at the bottom of the screen instead. So the usual cycle on a 5250 session is: write the source with <code>EDTSTMF</code>, type 7 next to it to compile, then 9 next to the new <code>NAME.PGM</code> to run it.</p>
+<p><code>DSPSTMF</code> shows text files only. A compiled program (<code>NAME.PGM</code>) or other binary file is refused with a message instead of filling the screen with binary bytes; the work-with list still shows its size.</p><h2 id="the-edtstmf-line-editor">The EDTSTMF line editor</h2>
 <p><code>EDTSTMF name</code> opens a stream file for editing, or starts a new one, and shows the <code>EDTSTMF&gt;</code> prompt. Enter <code>H</code> for this list:</p>
 <div class="table-wrap"><table>
 <thead>

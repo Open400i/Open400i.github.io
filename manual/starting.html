@@ -11,17 +11,54 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
 <div class="docs-layout">
-<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a class="selected" aria-current="page" href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a class="selected" aria-current="page" href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><a href="sql.html">15. Embedded SQL in COBOL and RPG</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">16. Command reference</a><a href="message-ids.html">17. Message IDs</a><a href="troubleshooting.html">18. Troubleshooting</a><a href="glossary.html">19. Glossary</a></nav></details>
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 2</p><h1>Starting and signing on</h1>
 <p class="lead">Boot Open400i, sign on for the first time, and find your way around the console.</p>
-<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#starting-open400i">Starting Open400i</a><a href="#the-profiles-on-a-new-disk">The profiles on a new disk</a><a href="#signing-on-for-the-first-time">Signing on for the first time</a><a href="#password-rules-and-lockout">Password rules and lockout</a><a href="#the-console">The console</a><a href="#using-a-5250-emulator">Using a 5250 emulator</a><a href="#signing-off-and-leaving-qemu">Signing off and leaving QEMU</a><a href="#changing-the-guest-memory">Changing the guest memory</a></nav><h2 id="starting-open400i">Starting Open400i</h2>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#starting-open400i">Starting Open400i</a><a href="#getting-help">Getting help</a><a href="#trying-the-compilers-the-languages-disk">Trying the compilers: the languages disk</a><a href="#the-profiles-on-a-new-disk">The profiles on a new disk</a><a href="#signing-on-for-the-first-time">Signing on for the first time</a><a href="#password-rules-and-lockout">Password rules and lockout</a><a href="#the-console">The console</a><a href="#using-a-5250-emulator">Using a 5250 emulator</a><a href="#signing-off-and-leaving-qemu">Signing off and leaving QEMU</a><a href="#changing-the-guest-memory">Changing the guest memory</a></nav><h2 id="starting-open400i">Starting Open400i</h2>
 <p>From a release folder, run <code>./run.sh</code>. From a source tree:</p>
 <pre><code class="language-bash">make check-toolchain
 make
 make run
 </code></pre>
-<p>QEMU starts in the current terminal with a text console. The firmware takes 20 to 40 seconds under emulation, then the kernel prints its start-up checks. The first line is <code>Open400i 0.6.0 booted on QEMU pseries</code>, and the last asks you to sign on.</p><h2 id="the-profiles-on-a-new-disk">The profiles on a new disk</h2>
+<p>QEMU starts in the current terminal with a text console. The firmware takes 20 to 40 seconds under emulation, then the kernel prints its start-up checks. The first line is <code>Open400i 0.6.0 booted on QEMU pseries</code>, and the last asks you to sign on.</p><h2 id="getting-help">Getting help</h2>
+<p><code>HELP</code> lists every command with its syntax. <code>HELP</code> followed by a command name shows only that command's help, in any capitalization:</p>
+<pre><code class="language-text">Open400i&gt; HELP CRTLF
+Open400i&gt; help wrkfile
+</code></pre>
+<p>Three topics say more:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HELP SQL</code></td>
+<td>The SQL statements</td>
+</tr>
+<tr>
+<td><code>HELP SCRIPT</code></td>
+<td>The command-script language</td>
+</tr>
+<tr>
+<td><code>HELP LANGUAGES</code></td>
+<td>The compile commands, <code>CALL</code>, record files for COBOL and RPG, embedded SQL, and the languages disk</td>
+</tr>
+</tbody>
+</table></div>
+<p>A word that is neither a command nor a topic gets <code>No help for that.</code> and a pointer to <code>HELP</code>, <code>HELP name</code> and the three topics. On the menus, option 7 runs <code>HELP</code>, and option 10 (Programs and languages) has the compile commands and <code>HELP LANGUAGES</code>.</p><h2 id="trying-the-compilers-the-languages-disk">Trying the compilers: the languages disk</h2>
+<p>The disk that <code>make run</code> boots has no compilers. To write programs in C, COBOL, RPG or embedded SQL, build the compilers once in the source tree and boot the <strong>languages disk</strong>:</p>
+<pre><code class="language-bash">make cobol rpg sql        # one time; cobol downloads GnuCOBOL 3.2 and GMP 6.3.0
+make run-languages
+</code></pre>
+<p>That disk (<code>build/open400i-languages.img</code>) holds the C compiler (occ), COBOL (cobc and libcob), RPG (rpgc) and the SQL precompiler, the example programs as stream files, and a short guide. Sign on and type:</p>
+<pre><code class="language-text">Open400i&gt; DSPSTMF try.txt
+</code></pre>
+<p>It lists the commands to try in each language. <code>WRKSTMF</code> lists the example sources and <code>DSPSTMF name</code> shows one. On a 5250 session, main menu option 10 (Programs and languages) has every compile command as a fill-in prompt, plus Call a program, Edit a stream file and the compilers' help.</p>
+<p><code>make run-languages</code> makes the disk only when it is missing, so your work on it stays from one start to the next. <code>make languages-disk</code> makes it again from scratch (without your work), which you need after a compiler changed.</p><h2 id="the-profiles-on-a-new-disk">The profiles on a new disk</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>

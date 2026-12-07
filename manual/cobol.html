@@ -11,11 +11,11 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
 <div class="docs-layout">
-<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a class="selected" aria-current="page" href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a class="selected" aria-current="page" href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><a href="sql.html">15. Embedded SQL in COBOL and RPG</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">16. Command reference</a><a href="message-ids.html">17. Message IDs</a><a href="troubleshooting.html">18. Troubleshooting</a><a href="glossary.html">19. Glossary</a></nav></details>
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 13</p><h1>COBOL programming</h1>
 <p class="lead">GnuCOBOL 3.2, built for Open400i by occ, compiles and runs COBOL inside the system.</p>
-<div class="callout"><b>First, build it:</b> GnuCOBOL and GMP are not shipped with Open400i. Run <code>make cobol</code> once in the source tree; it downloads and builds them (about a minute). They keep their own licenses (<a href="../docs/about.html#license">License</a>).</div><h2 id="tutorial">Tutorial: a first COBOL program</h2><ol class="steps"><li>Create the source: <code>EDTSTMF hello.cob</code>, <code>A</code>, type the program below (keep the columns: code starts in column 8), end with <code>.</code> and save with <code>X</code>.</li><li>Compile it: <code>CRTBNDCBL PGM(HELLO) SRCSTMF(hello.cob)</code>. cobc turns the COBOL into C, then occ compiles it with the COBOL run-time library.</li><li>Run it: <code>CALL HELLO</code>. It greets you, adds up five prices and shows the total, then the total divided by 7.</li></ol><pre><code>       IDENTIFICATION DIVISION.
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#tutorial">Tutorial: a first COBOL program</a><a href="#reading-input">Reading input</a><a href="#copybooks">Copybooks</a><a href="#program-parameters">Program parameters</a><a href="#calling-other-programs">Calling other programs</a><a href="#tutorial-indexed-files">Tutorial: indexed files</a><a href="#compile-errors">Compile errors</a><a href="#from-the-system">Reference</a></nav><div class="callout"><b>First, get the compilers:</b> the disk that <code>make run</code> boots has none. Run <code>make cobol rpg sql</code> once in the source tree (it downloads and builds GnuCOBOL and GMP, about a minute), then <code>make run-languages</code>. That disk has every compiler and the examples of this chapter as stream files; <code>DSPSTMF try.txt</code> lists what to type (<a href="starting.html#trying-the-compilers-the-languages-disk">chapter 2</a>). On a 5250 session, main menu option 10 has every compile command as a fill-in prompt (<a href="menus.html">chapter 4</a>), and on its Work with Stream Files list, 7 next to a source compiles it and 9 next to a <code>NAME.PGM</code> runs it (<a href="stream-files.html#work-with-stream-files">chapter 11</a>). GnuCOBOL and GMP keep their own licenses (<a href="../docs/about.html#license">License</a>).</div><h2 id="tutorial">Tutorial: a first COBOL program</h2><ol class="steps"><li>Create the source: <code>EDTSTMF hello.cob</code>, <code>A</code>, type the program below (keep the columns: code starts in column 8), end with <code>.</code> and save with <code>X</code>.</li><li>Compile it: <code>CRTBNDCBL PGM(HELLO) SRCSTMF(hello.cob)</code>. cobc turns the COBOL into C, then occ compiles it with the COBOL run-time library.</li><li>Run it: <code>CALL HELLO</code>. It greets you, adds up five prices and shows the total, then the total divided by 7.</li></ol><pre><code>       IDENTIFICATION DIVISION.
        PROGRAM-ID. HELLO.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
@@ -51,7 +51,217 @@
            COMPUTE WS-NEXT = WS-AGE + 1.
            DISPLAY &quot;Hello &quot; FUNCTION TRIM(WS-NAME)
                    &quot;, next year you will be &quot; FUNCTION TRIM(WS-NEXT) &quot;.&quot;.
-           STOP RUN.</code></pre><h2 id="from-the-system">Quick start</h2><p>COBOL compiles and runs inside Open400i with <code>CRTBNDCBL</code>. The compiler is
+           STOP RUN.</code></pre><h2 id="copybooks">Copybooks</h2><p><code>COPY CUSTREC.</code> brings in the stream file <code>CUSTREC.cpy</code> from the folder the source is in, so several programs can share one record layout. cobc also looks in <code>cobol/copy</code>.</p><pre><code>      * CUSTREC: a customer record, brought in by COPY CUSTREC.
+       01  CUSTOMER.
+           05  CUST-NAME     PIC X(12).
+           05  CUST-BALANCE  PIC S9(5)V99 COMP-3.</code></pre><pre><code>      * COPY books on Open400i: cobc finds CUSTREC.cpy, a stream file
+      * in the same folder as the program&#x27;s source.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COPYUSE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY CUSTREC.
+       01  SHOW-BALANCE      PIC -(5)9.99.
+       PROCEDURE DIVISION.
+           MOVE &quot;ADA&quot; TO CUST-NAME
+           MOVE 1234.5 TO CUST-BALANCE
+           MOVE CUST-BALANCE TO SHOW-BALANCE
+           DISPLAY &quot;Copybook record: &quot; CUST-NAME SHOW-BALANCE
+           STOP RUN.</code></pre><p><code>CRTBNDCBL PGM(COPYUSE) SRCSTMF(copyuse.cob)</code>, then <code>CALL COPYUSE</code>.</p><h2 id="program-parameters">Program parameters</h2><p><code>CALL PARMS PARM(Ada 42)</code> gives the program two parameters. <code>ACCEPT n FROM ARGUMENT-NUMBER</code> gets their count and each <code>ACCEPT x FROM ARGUMENT-VALUE</code> the next one.</p><pre><code>      * Program parameters: CALL PARMS PARM(Ada 42) gives this program
+      * two parameters, which ACCEPT ... FROM ARGUMENT-VALUE reads in
+      * turn. CALLCOB calls it the same way from COBOL.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PARMS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  COUNT-ARGS        PIC 9(2).
+       01  ONE-ARG           PIC X(20).
+       PROCEDURE DIVISION.
+           ACCEPT COUNT-ARGS FROM ARGUMENT-NUMBER
+           DISPLAY &quot;Parameters: &quot; COUNT-ARGS
+           PERFORM COUNT-ARGS TIMES
+               ACCEPT ONE-ARG FROM ARGUMENT-VALUE
+               DISPLAY &quot;Parameter: &quot; FUNCTION TRIM(ONE-ARG)
+           END-PERFORM
+           STOP RUN.</code></pre><h2 id="calling-other-programs">Calling other programs</h2><p><code>CALL "NAME" USING a b c</code> runs the Open400i program <code>NAME.PGM</code>, whether it was written in RPG, COBOL or C, and the caller goes on when it ends. When the called program hands values back (an RPG program that changes its parameters), they are moved back into the COBOL fields. A name with no program behind it runs the <code>ON EXCEPTION</code> branch. Each parameter travels as text of up to 32 bytes; at most 4 parameters.</p><p>This example calls the RPG program ADDTAX from <a href="rpg.html#calling-other-programs">chapter 14</a> and the COBOL program PARMS above. Compile all three first (<code>CRTBNDRPG PGM(ADDTAX) SRCSTMF(addtax.rpgle)</code>, <code>CRTBNDCBL PGM(PARMS) SRCSTMF(parms.cob)</code>, <code>CRTBNDCBL PGM(CALLCOB) SRCSTMF(callcob.cob)</code>), then <code>CALL CALLCOB</code>: it shows the amount and rate that ADDTAX returned, then the parameters PARMS received, then <code>NOSUCH is not a program</code>.</p><pre><code>      * CALL of other Open400i programs from COBOL. ADDTAX is an RPG
+      * program (languages/rpg/examples/addtax.rpgle): it changes the
+      * amount and the rate, and both changes come back here. PARMS is
+      * a COBOL program that gets WHO and AGE as its parameters. A name
+      * with no program behind it raises ON EXCEPTION.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLCOB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT   PIC S9(7)V99 VALUE 100.
+       01  ZONE     PIC X VALUE &quot;A&quot;.
+       01  RATE     PIC S9(3)V99 VALUE 0.
+       01  SHOWN    PIC -(6)9.99.
+       01  WHO      PIC X(10) VALUE &quot;Ada&quot;.
+       01  AGE      PIC 9(3) VALUE 42.
+       PROCEDURE DIVISION.
+           CALL &quot;ADDTAX&quot; USING AMOUNT ZONE RATE
+           MOVE AMOUNT TO SHOWN
+           DISPLAY &quot;After ADDTAX, amount:&quot; SHOWN
+           MOVE RATE TO SHOWN
+           DISPLAY &quot;Rate used:&quot; SHOWN
+           DISPLAY &quot;Return code: &quot; RETURN-CODE
+           CALL &quot;PARMS&quot; USING WHO AGE
+           CALL &quot;NOSUCH&quot;
+               ON EXCEPTION DISPLAY &quot;NOSUCH is not a program&quot;
+           END-CALL
+           STOP RUN.</code></pre><h2 id="tutorial-indexed-files">Tutorial: indexed files</h2><p>COBOL <code>INDEXED</code>, <code>RELATIVE</code> and <code>SEQUENTIAL</code> files can be Open400i record files: the same physical and logical files that <code>CRTPF</code>, <code>CRTLF</code>, <code>DSPPFM</code>, RPG and SQL use (<a href="database.html#keys-and-logical-files">chapter 7</a>). The file must exist before the program opens it.</p><ol class="steps"><li>Make a customer file keyed by ID, and a logical file over it keyed by name: <code>CRTLIB SHOP</code>, <code>CRTPF SHOP/CUST FIELDS(ID:A5 NAME:A12 BAL:S7) KEYFLD(ID)</code>, <code>CRTLF SHOP/CUSTNAME PFILE(SHOP/CUST) KEYFLD(NAME)</code>.</li><li>Compile the program below: <code>CRTBNDCBL PGM(CUSTFILE) SRCSTMF(custfile.cob)</code>. Its record (5 + 12 + 7 = 24 bytes) is as long as the file's, and its <code>RECORD KEY</code> is the file's key at the same place.</li><li>Run it: <code>CALL CUSTFILE</code>. It writes four customers (a fifth with a key already used gets status 22), reads by key, reads on in key order with <code>START</code> and <code>READ NEXT</code>, changes and deletes records, reads backwards, reads by name through the logical file (also with a partial key, <code>Li</code>), reads by record number as a <code>RELATIVE</code> file, and finally lists the records in arrival order as a <code>SEQUENTIAL</code> file.</li><li>Look at the result from outside the program: <code>DSPPFM SHOP/CUST</code>, or <code>SQL SELECT * FROM SHOP/CUST</code>.</li></ol><pre><code>      * Indexed, relative and sequential COBOL files on Open400i
+      * record files. SHOP/CUST is a keyed physical file (key: ID) and
+      * SHOP/CUSTNAME a logical file over it (key: NAME), made with
+      *   CRTPF SHOP/CUST FIELDS(ID:A5 NAME:A12 BAL:S7) KEYFLD(ID)
+      *   CRTLF SHOP/CUSTNAME PFILE(SHOP/CUST) KEYFLD(NAME)
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CUSTFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT CUST ASSIGN TO &quot;SHOP/CUST&quot;
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS CUST-ID
+               FILE STATUS IS CUST-STATUS.
+           SELECT BYNAME ASSIGN TO &quot;SHOP/CUSTNAME&quot;
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS BN-NAME
+               FILE STATUS IS BN-STATUS.
+           SELECT BYRRN ASSIGN TO &quot;SHOP/CUST&quot;
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS DYNAMIC
+               RELATIVE KEY IS RR-KEY
+               FILE STATUS IS RR-STATUS.
+           SELECT INORDER ASSIGN TO &quot;SHOP/CUST&quot;
+               ORGANIZATION IS SEQUENTIAL
+               FILE STATUS IS SQ-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  CUST.
+       01  CUST-REC.
+           05  CUST-ID       PIC X(5).
+           05  CUST-NAME     PIC X(12).
+           05  CUST-BAL      PIC 9(7).
+       FD  BYNAME.
+       01  BN-REC.
+           05  BN-ID         PIC X(5).
+           05  BN-NAME       PIC X(12).
+           05  BN-BAL        PIC 9(7).
+       FD  BYRRN.
+       01  RR-REC            PIC X(24).
+       FD  INORDER.
+       01  SQ-REC            PIC X(24).
+       WORKING-STORAGE SECTION.
+       01  CUST-STATUS       PIC XX.
+       01  BN-STATUS         PIC XX.
+       01  RR-STATUS         PIC XX.
+       01  SQ-STATUS         PIC XX.
+       01  RR-KEY            PIC 9(4).
+       01  SHOW-BAL          PIC Z(6)9.
+       PROCEDURE DIVISION.
+           OPEN I-O CUST
+           DISPLAY &quot;OPEN I-O: &quot; CUST-STATUS
+           MOVE &quot;C0003Grace       0000300&quot; TO CUST-REC
+           WRITE CUST-REC
+           MOVE &quot;C0001Ada         0000100&quot; TO CUST-REC
+           WRITE CUST-REC
+           MOVE &quot;C0002Linus       0000200&quot; TO CUST-REC
+           WRITE CUST-REC
+           MOVE &quot;C0004Barbara     0000050&quot; TO CUST-REC
+           WRITE CUST-REC
+           DISPLAY &quot;WRITE: &quot; CUST-STATUS
+           MOVE &quot;C0002Again       0000001&quot; TO CUST-REC
+           WRITE CUST-REC
+           DISPLAY &quot;WRITE same key: &quot; CUST-STATUS
+           MOVE &quot;C0002&quot; TO CUST-ID
+           READ CUST
+           DISPLAY &quot;READ C0002: &quot; CUST-STATUS &quot; &quot; CUST-NAME
+           MOVE &quot;C0009&quot; TO CUST-ID
+           READ CUST
+               INVALID KEY
+                   DISPLAY &quot;READ C0009: invalid key &quot; CUST-STATUS
+           END-READ
+           MOVE &quot;C0002&quot; TO CUST-ID
+           START CUST KEY IS NOT LESS THAN CUST-ID
+           PERFORM UNTIL CUST-STATUS NOT = &quot;00&quot;
+               READ CUST NEXT RECORD
+                   AT END CONTINUE
+                   NOT AT END
+                       MOVE CUST-BAL TO SHOW-BAL
+                       DISPLAY &quot;Next: &quot; CUST-ID &quot; &quot; CUST-NAME SHOW-BAL
+               END-READ
+           END-PERFORM
+           DISPLAY &quot;End of file: &quot; CUST-STATUS
+           MOVE &quot;C0001&quot; TO CUST-ID
+           READ CUST
+           ADD 25 TO CUST-BAL
+           REWRITE CUST-REC
+           DISPLAY &quot;REWRITE: &quot; CUST-STATUS
+           MOVE &quot;C0004&quot; TO CUST-ID
+           DELETE CUST
+           DISPLAY &quot;DELETE: &quot; CUST-STATUS
+           DELETE CUST
+           DISPLAY &quot;DELETE again: &quot; CUST-STATUS
+           MOVE HIGH-VALUES TO CUST-ID
+           START CUST KEY IS LESS THAN CUST-ID
+           READ CUST PREVIOUS RECORD
+           DISPLAY &quot;Last: &quot; CUST-ID &quot; &quot; CUST-STATUS
+           READ CUST PREVIOUS RECORD
+           DISPLAY &quot;Before it: &quot; CUST-ID &quot; &quot; CUST-STATUS
+           CLOSE CUST
+
+           OPEN INPUT BYNAME
+           DISPLAY &quot;By name, through the logical file:&quot;
+           MOVE LOW-VALUES TO BN-NAME
+           START BYNAME KEY IS GREATER THAN BN-NAME
+           PERFORM UNTIL BN-STATUS NOT = &quot;00&quot;
+               READ BYNAME NEXT RECORD
+                   AT END CONTINUE
+                   NOT AT END
+                       MOVE BN-BAL TO SHOW-BAL
+                       DISPLAY &quot;  &quot; BN-NAME BN-ID SHOW-BAL
+               END-READ
+           END-PERFORM
+           MOVE &quot;Li&quot; TO BN-NAME
+           START BYNAME KEY IS EQUAL TO BN-NAME(1:2)
+           READ BYNAME NEXT RECORD
+           DISPLAY &quot;Name starting Li: &quot; BN-NAME &quot; &quot; BN-STATUS
+           MOVE &quot;Grace&quot; TO BN-NAME
+           READ BYNAME
+           DISPLAY &quot;READ Grace by name: &quot; BN-ID &quot; &quot; BN-STATUS
+           CLOSE BYNAME
+
+           OPEN I-O BYRRN
+           MOVE 2 TO RR-KEY
+           READ BYRRN
+           DISPLAY &quot;RRN 2: &quot; RR-REC &quot; &quot; RR-STATUS
+           MOVE 4 TO RR-KEY
+           READ BYRRN
+               INVALID KEY DISPLAY &quot;RRN 4: deleted, &quot; RR-STATUS
+           END-READ
+           MOVE 6 TO RR-KEY
+           MOVE &quot;C0005Edsger      0000500&quot; TO RR-REC
+           WRITE RR-REC
+           DISPLAY &quot;WRITE RRN 6: &quot; RR-STATUS
+           MOVE 5 TO RR-KEY
+           WRITE RR-REC
+           DISPLAY &quot;WRITE RRN 5: &quot; RR-STATUS
+           CLOSE BYRRN
+
+           OPEN INPUT INORDER
+           PERFORM UNTIL SQ-STATUS NOT = &quot;00&quot;
+               READ INORDER
+                   AT END CONTINUE
+                   NOT AT END DISPLAY &quot;Arrival order: &quot; SQ-REC
+               END-READ
+           END-PERFORM
+           CLOSE INORDER
+
+           OPEN INPUT CUST
+           CLOSE CUST
+           STOP RUN.</code></pre><h2 id="compile-errors">Compile errors</h2><p>When the source has errors, cobc lists them as <code>file:line: error: ...</code> and the command ends with <code>COBOL compile failed in cobc</code>; no program is made. Fix the line with <code>EDTSTMF</code> and compile again. To use SQL inside COBOL, see <a href="sql.html">chapter 15</a>.</p><h2 id="from-the-system">Reference</h2><p>COBOL compiles and runs inside Open400i with <code>CRTBNDCBL</code>. The compiler is
 GnuCOBOL 3.2, unchanged, built for Open400i by occ. GnuCOBOL turns the COBOL
 into C, and occ compiles that C with GnuCOBOL's runtime. See
 <a href="cobol.html">languages/cobol</a>.</p>
@@ -64,7 +274,8 @@ DISKETTE     x0010 =          $25.00
 </code></pre>
 <p><code>make cobol</code> fetches and builds GnuCOBOL and GMP (about a minute).
 <code>make check-cobol</code> then compiles and runs two examples inside Open400i.</p><p>Open400i compiles and runs COBOL inside the system. The compiler is
-<a target="_blank" rel="noreferrer" href="https://gnucobol.sourceforge.io/">GnuCOBOL</a> 3.2, unchanged, compiled for
+<a target="_blank" rel="noreferrer" href="https://gnucobol.sourceforge.io/">GnuCOBOL</a> 3.2 (with one small change to
+libcob for <code>CALL</code>, see the end of this page), compiled for
 Open400i by occ, Open400i's own C compiler (<a href="c.html">languages/c</a>).
 GnuCOBOL translates COBOL to C; occ compiles that C together with GnuCOBOL's
 runtime library (libcob) and the GMP arithmetic library that libcob uses.
@@ -93,11 +304,82 @@ edited pictures, tables with <code>OCCURS</code> and <code>REDEFINES</code>, <co
 intrinsic functions, and <code>LINE SEQUENTIAL</code> files, which are stream files.</p>
 <p><code>ACCEPT</code> reads a line typed on the console after the <code>Input&gt;</code> prompt
 (examples/ask.cob, covered by <code>make check-cobol</code>).</p>
-<p>Not yet: indexed files (no ISAM handler is built), <code>CALL</code> of another COBOL
-program at run time (Open400i has no dynamic loading; programs are linked
-statically), the screen section, and COPY books (cobc looks in
-<code>cobol/copy</code>, which is empty).</p>
-<h2>Building it</h2>
+<p>COPY books: <code>COPY CUSTREC.</code> brings in the stream file <code>CUSTREC.cpy</code> from
+the folder the source is in (examples/copyuse.cob). cobc also looks in
+<code>cobol/copy</code>.</p>
+<p>Program parameters: <code>CALL PARMS PARM(Ada 42)</code> gives the program two
+parameters; <code>ACCEPT n FROM ARGUMENT-NUMBER</code> gets their count and each
+<code>ACCEPT x FROM ARGUMENT-VALUE</code> the next one (examples/parms.cob).</p>
+<p>Calling other programs: <code>CALL "ADDTAX" USING AMOUNT ZONE RATE</code> runs the
+Open400i program <code>ADDTAX.PGM</code>, written in RPG, COBOL or C, as a nested call
+(the same kernel call RPG uses; see the RPG README, "Calling programs").
+Each parameter goes as text of up to 32 bytes: a numeric field as its
+number, such as <code>100.00</code>, any other field as its bytes. When the called
+program hands values back (an RPG program changes its parameters), they
+are moved back into the COBOL fields, so <code>AMOUNT</code> and <code>RATE</code> change. A
+COBOL program that is called gets its parameters through
+<code>ARGUMENT-VALUE</code> but hands nothing back. <code>RETURN-CODE</code> is 0, or 65536 plus
+the program's status when it ended with an error. A name with no
+<code>NAME.PGM</code> raises the <code>ON EXCEPTION</code> branch, or stops the program when
+there is none (examples/callcob.cob calls the RPG program ADDTAX and the
+COBOL program PARMS). At most 4 parameters and 16 different program names
+per program.</p>
+<p>A source with errors: cobc lists them (<code>file:line: error: ...</code>) and
+CRTBNDCBL ends with <code>COBOL compile failed in cobc</code>; no program is made
+(tests/undefined_name.cob).</p>
+<h2 id="files-on-record-files">Files on record files</h2>
+<p><code>ORGANIZATION INDEXED</code> and <code>RELATIVE</code> files, and <code>SEQUENTIAL</code> files whose
+name is a record file (<code>LIB/FILE</code>), are Open400i record files: the same
+physical and logical files that <code>CRTPF</code>, <code>CRTLF</code>, <code>DSPPFM</code> and SQL use
+(examples/custfile.cob, checked by <code>make check-cobol-files</code>). The file must
+exist; <code>OPEN</code> does not create it.</p>
+<pre><code class="language-text">Open400i&gt; CRTLIB SHOP
+Open400i&gt; CRTPF SHOP/CUST FIELDS(ID:A5 NAME:A12 BAL:S7) KEYFLD(ID)
+Open400i&gt; CRTLF SHOP/CUSTNAME PFILE(SHOP/CUST) KEYFLD(NAME)
+Open400i&gt; CRTBNDCBL PGM(CUSTFILE) SRCSTMF(custfile.cob)
+Open400i&gt; CALL CUSTFILE
+</code></pre>
+<pre><code class="language-cobol">           SELECT CUST ASSIGN TO &quot;SHOP/CUST&quot;
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS CUST-ID
+               FILE STATUS IS CUST-STATUS.
+           SELECT BYNAME ASSIGN TO &quot;SHOP/CUSTNAME&quot;
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS BN-NAME
+               FILE STATUS IS BN-STATUS.
+</code></pre>
+<ul>
+<li>The COBOL record must be as long as the file's records, and for
+  <code>INDEXED</code> the <code>RECORD KEY</code> must be the file's key: the key fields one
+  after another, ascending, at the key item's place in the record. To
+  read in another order, name a logical file with that key (above,
+  <code>SHOP/CUSTNAME</code> by name); there is no <code>ALTERNATE RECORD KEY</code>.</li>
+<li><code>INDEXED</code>: <code>READ</code> by key, <code>READ NEXT</code> and <code>READ PREVIOUS</code> in key order,
+  <code>START</code> with <code>=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>FIRST</code> and <code>LAST</code>, and with a
+  shorter key (<code>START BYNAME KEY IS EQUAL TO BN-NAME(1:2)</code>) for the first
+  record that starts with it. <code>WRITE</code>, <code>REWRITE</code> and <code>DELETE</code> check every
+  unique key, the physical file's and those of its logical files.</li>
+<li><code>RELATIVE</code>: the <code>RELATIVE KEY</code> is the record number (RRN). <code>WRITE</code> only
+  adds at the end, so a random <code>WRITE</code> takes the next RRN and anything
+  else is status 24.</li>
+<li><code>SEQUENTIAL</code>: records in arrival (RRN) order. <code>OPEN OUTPUT</code> and <code>EXTEND</code>
+  add to the file and do not clear it (<code>CLRPFM</code> does).</li>
+<li>File status: 00, 05 (an <code>OPTIONAL</code> file that does not exist), 10 end of
+  file, 21 the key changed on <code>REWRITE</code>, 22 duplicate key, 23 no such
+  record, 24 file full or RRN out of range, 35 no such file, 37 not
+  authorized, 39 the program's record or key does not fit the file, 71 a
+  field does not hold its type (letters in a number field)
+  (tests/file_status.cob).</li>
+<li>Limits are the record files': records up to 128 bytes, 8 fields,
+  64 KiB per file. Each operation is one system call; files are not
+  locked between programs.</li>
+</ul>
+<p>Embedded SQL (<code>EXEC SQL ... END-EXEC</code>, compiled with <code>CRTSQLCBL</code>) is
+described in <a href="sql.html">languages/sql</a>.</p>
+<p>Not yet: the screen section.</p>
+<h2 id="building-it">Building it</h2>
 <p>GnuCOBOL and GMP are not in this repository. <code>make cobol</code> runs
 <code>build_cobol.py</code>, which:</p>
 <ol>
@@ -148,10 +430,18 @@ an Open400i disk needs, as <code>NAME=PATH</code> lines for
 </tbody>
 </table></div>
 <pre><code class="language-bash">make cobol            # build/cobol/out (needs the network the first time)
-make check-cobol      # CRTBNDCBL and CALL of examples/hello.cob and orders.cob in QEMU
+make check-cobol      # CRTBNDCBL and CALL of the examples in QEMU
 </code></pre>
 <p>GnuCOBOL is free software under the GNU GPL (the compiler) and LGPL (libcob);
-GMP is under the LGPL or GPL. Open400i uses them unchanged.</p>
+GMP is under the LGPL or GPL. Open400i uses GMP unchanged. <code>build_cobol.py</code>
+makes three marked changes to GnuCOBOL. In <code>libcob/call.c</code>: when <code>CALL</code>
+finds no COBOL module of that name, it asks <code>open400i_call.c</code>, which runs
+<code>NAME.PGM</code> if that stream file exists. In <code>libcob/fileio.c</code>: the table of
+file handlers sends <code>INDEXED</code> and <code>RELATIVE</code> files, and <code>SEQUENTIAL</code> files
+named like a record file, to <code>open400i_fileio.c</code>. In <code>cobc/tree.c</code>: cobc
+built for Open400i accepts <code>ORGANIZATION INDEXED</code> without an ISAM library.
+<code>open400i_call.c</code> and <code>open400i_fileio.c</code> are part of Open400i (MIT
+license) and are added to libcob.a.</p>
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="c.html">← 12. C programming</a><a class="next" href="rpg.html">14. RPG programming →</a></nav>
 </main>
 </div>

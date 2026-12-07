@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Embedded SQL in COBOL and RPG — Open400i User Manual</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="book">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><a class="selected" aria-current="page" href="sql.html">15. Embedded SQL in COBOL and RPG</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">16. Command reference</a><a href="message-ids.html">17. Message IDs</a><a href="troubleshooting.html">18. Troubleshooting</a><a href="glossary.html">19. Glossary</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">USER MANUAL · CHAPTER 15</p><h1>Embedded SQL in COBOL and RPG</h1>
+<p class="lead">COBOL and RPG programs can hold SQL statements. A precompiler of Open400i's own turns them into calls, then cobc or rpgc and occ make the program.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#the-idea">The idea</a><a href="#tutorial-sql-in-cobol">Tutorial: SQL in COBOL</a><a href="#tutorial-sql-in-rpg">Tutorial: SQL in RPG</a><a href="#sqlcode-and-sqlstate">SQLCODE and SQLSTATE</a><a href="#what-you-can-write">What you can write</a><a href="#reference">Reference</a></nav><div class="callout"><b>First, get the compilers:</b> the disk that <code>make run</code> boots has none. Run <code>make cobol rpg sql</code> once in the source tree (it downloads and builds GnuCOBOL and GMP, about a minute), then <code>make run-languages</code>. That disk has every compiler and the examples of this chapter as stream files; <code>DSPSTMF try.txt</code> lists what to type (<a href="starting.html#trying-the-compilers-the-languages-disk">chapter 2</a>). On a 5250 session, main menu option 10 has every compile command as a fill-in prompt (<a href="menus.html">chapter 4</a>), and on its Work with Stream Files list, 7 next to a source compiles it and 9 next to a <code>NAME.PGM</code> runs it (<a href="stream-files.html#work-with-stream-files">chapter 11</a>). </div><h2 id="the-idea">The idea</h2><p>Write SQL statements between <code>EXEC SQL</code> and <code>END-EXEC</code> in COBOL, or between <code>exec sql</code> and <code>;</code> in RPG. Program variables in them are written <code>:name</code> (host variables). Compile with <code>CRTSQLCBL</code> or <code>CRTSQLRPG</code> instead of CRTBNDCBL or CRTBNDRPG:</p><pre><code>CRTSQLCBL PGM(name) SRCSTMF(file.cob)
+CRTSQLRPG PGM(name) SRCSTMF(file.rpgle)</code></pre><p>Compiling takes three steps, all inside Open400i: sqlpre writes <code>NAME-sql.cob</code> or <code>NAME-sql.rpgle</code>, cobc or rpgc turns that into C, and occ makes <code>NAME.PGM</code>. Tables are record files, so the same data is open to <code>DSPPFM</code>, the native COBOL and RPG file operations, and the <code>SQL</code> command (<a href="database.html#sql">chapter 7</a>).</p><h2 id="tutorial-sql-in-cobol">Tutorial: SQL in COBOL</h2><ol class="steps"><li>Make a library for the tables: <code>CRTLIB SQLDEMO</code>.</li><li>Compile the program below: <code>CRTSQLCBL PGM(CUSTSQL) SRCSTMF(custsql.cob)</code>.</li><li>Run it: <code>CALL CUSTSQL</code>. It creates a table, inserts four customers from host variables, shows that a duplicate key gives a negative SQLCODE and SQLSTATE 23505, reads one row with <code>SELECT INTO</code>, gets SQLCODE 100 for a row that is not there, updates rows, reads all rows through a cursor in name order, counts them, shows an error message for a column that does not exist, and drops the table.</li></ol><pre><code>      * Embedded SQL in COBOL: a table made with SQL, rows added,
+      * changed and read back with host variables, one row with
+      * SELECT INTO and all rows with a cursor. Compile with
+      *   CRTSQLCBL PGM(CUSTSQL) SRCSTMF(custsql.cob)
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CUSTSQL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01  WS-ID             PIC 9(4).
+       01  WS-NAME           PIC X(12).
+       01  WS-BAL            PIC S9(7).
+       01  WS-MIN            PIC S9(7).
+       01  WS-COUNT          PIC 9(4).
+       01  SHOW-BAL          PIC -(6)9.
+       PROCEDURE DIVISION.
+           EXEC SQL
+               CREATE TABLE SQLDEMO/CUSTOMER (ID INT PRIMARY KEY,
+                   NAME CHAR(12), BAL INT)
+           END-EXEC
+           DISPLAY &quot;CREATE TABLE: &quot; SQLCODE &quot; &quot; SQLSTATE
+           PERFORM VARYING WS-ID FROM 1 BY 1 UNTIL WS-ID &gt; 4
+               EVALUATE WS-ID
+                   WHEN 1 MOVE &quot;Ada&quot; TO WS-NAME
+                   WHEN 2 MOVE &quot;Grace&quot; TO WS-NAME
+                   WHEN 3 MOVE &quot;Linus&quot; TO WS-NAME
+                   WHEN 4 MOVE &quot;O&#x27;Hara&quot; TO WS-NAME
+               END-EVALUATE
+               COMPUTE WS-BAL = WS-ID * 100 - 250
+               EXEC SQL
+                   INSERT INTO SQLDEMO/CUSTOMER
+                       VALUES (:WS-ID, :WS-NAME, :WS-BAL)
+               END-EXEC
+           END-PERFORM
+           DISPLAY &quot;INSERT: &quot; SQLCODE &quot; rows &quot; SQLROWS
+           EXEC SQL
+               INSERT INTO SQLDEMO/CUSTOMER VALUES (2, &#x27;Again&#x27;, 0)
+           END-EXEC
+           DISPLAY &quot;Same key: &quot; SQLCODE &quot; &quot; SQLSTATE
+           MOVE 2 TO WS-ID
+           EXEC SQL
+               SELECT NAME, BAL INTO :WS-NAME, :WS-BAL
+                 FROM SQLDEMO/CUSTOMER WHERE ID = :WS-ID
+           END-EXEC
+           MOVE WS-BAL TO SHOW-BAL
+           DISPLAY &quot;Customer 2: &quot; WS-NAME SHOW-BAL &quot; &quot; SQLCODE
+           MOVE 9 TO WS-ID
+           EXEC SQL
+               SELECT NAME INTO :WS-NAME FROM SQLDEMO/CUSTOMER
+                WHERE ID = :WS-ID
+           END-EXEC
+           DISPLAY &quot;Customer 9: &quot; SQLCODE &quot; &quot; SQLSTATE
+           MOVE 100 TO WS-BAL
+           EXEC SQL
+               UPDATE SQLDEMO/CUSTOMER SET BAL = BAL + 25
+                WHERE BAL &lt; :WS-BAL
+           END-EXEC
+           DISPLAY &quot;UPDATE: &quot; SQLCODE &quot; rows &quot; SQLROWS
+           EXEC SQL
+               DECLARE C1 CURSOR FOR SELECT ID, NAME, BAL
+                 FROM SQLDEMO/CUSTOMER WHERE BAL &gt; :WS-MIN
+                 ORDER BY NAME
+           END-EXEC
+           MOVE -200 TO WS-MIN
+           EXEC SQL OPEN C1 END-EXEC
+           PERFORM UNTIL SQLCODE NOT = 0
+               EXEC SQL FETCH C1 INTO :WS-ID, :WS-NAME, :WS-BAL
+               END-EXEC
+               IF SQLCODE = 0
+                   MOVE WS-BAL TO SHOW-BAL
+                   DISPLAY &quot;Row: &quot; WS-ID &quot; &quot; WS-NAME SHOW-BAL
+               END-IF
+           END-PERFORM
+           DISPLAY &quot;End of rows: &quot; SQLCODE &quot; &quot; SQLSTATE
+           EXEC SQL CLOSE C1 END-EXEC
+           EXEC SQL
+               SELECT COUNT(*) INTO :WS-COUNT FROM SQLDEMO/CUSTOMER
+           END-EXEC
+           DISPLAY &quot;Count: &quot; WS-COUNT
+           EXEC SQL SELECT NOPE INTO :WS-ID FROM SQLDEMO/CUSTOMER
+           END-EXEC
+           DISPLAY &quot;Error: &quot; SQLCODE &quot; &quot; SQLSTATE &quot; &quot; SQLERRMC
+           EXEC SQL DROP TABLE SQLDEMO/CUSTOMER END-EXEC
+           DISPLAY &quot;DROP TABLE: &quot; SQLCODE
+           STOP RUN.</code></pre><h2 id="tutorial-sql-in-rpg">Tutorial: SQL in RPG</h2><ol class="steps"><li>If you have not yet, make the library: <code>CRTLIB SQLDEMO</code>.</li><li>Compile: <code>CRTSQLRPG PGM(ORDSQL) SRCSTMF(ordsql.rpgle)</code>.</li><li>Run it: <code>CALL ORDSQL</code>. It creates an orders table, inserts five orders in a loop, reads order 4 with <code>SELECT INTO</code>, totals one customer's orders through a cursor (largest first) until SQLSTATE 02000, deletes inside a transaction and rolls it back, and drops the table.</li></ol><pre><code>**FREE
+// Embedded SQL in RPG: rows added and changed with host variables, one
+// row read with SELECT INTO, all rows of one customer with a cursor, and
+// a transaction rolled back. Compile with
+//   CRTSQLRPG PGM(ORDSQL) SRCSTMF(ordsql.rpgle)
+dcl-s id int(10);
+dcl-s cust char(6);
+dcl-s amount packed(9:0);
+dcl-s total packed(9:0);
+dcl-s rows int(10);
+
+exec sql CREATE TABLE SQLDEMO/ORDERS (ID INT, CUST CHAR(6), AMOUNT INT,
+                                      PRIMARY KEY (ID));
+dsply &#x27;CREATE TABLE: &#x27; + %char(SQLCODE);
+
+for id = 1 to 5;
+  if id = 2 or id = 4;
+    cust = &#x27;BOB&#x27;;
+  else;
+    cust = &#x27;ADA&#x27;;
+  endif;
+  amount = id * 100;
+  exec sql INSERT INTO SQLDEMO/ORDERS VALUES (:id, :cust, :amount);
+endfor;
+
+exec sql SELECT CUST, AMOUNT INTO :cust, :amount
+           FROM SQLDEMO/ORDERS WHERE ID = 4;
+dsply &#x27;Order 4: &#x27; + %trim(cust) + &#x27; &#x27; + %char(amount);
+
+cust = &#x27;ADA&#x27;;
+exec sql DECLARE ADAS CURSOR FOR
+           SELECT ID, AMOUNT FROM SQLDEMO/ORDERS WHERE CUST = :cust
+            ORDER BY AMOUNT DESC;
+exec sql OPEN ADAS;
+exec sql FETCH ADAS INTO :id, :amount;
+dow SQLCODE = 0;
+  total += amount;
+  dsply &#x27;ADA order &#x27; + %char(id) + &#x27;: &#x27; + %char(amount);
+  exec sql FETCH ADAS INTO :id, :amount;
+enddo;
+dsply &#x27;ADA total: &#x27; + %char(total) + &#x27;, then SQLSTATE &#x27; + SQLSTATE;
+exec sql CLOSE ADAS;
+
+exec sql BEGIN;
+exec sql DELETE FROM SQLDEMO/ORDERS WHERE CUST = &#x27;BOB&#x27;;
+rows = SQLROWS;
+exec sql ROLLBACK;
+exec sql SELECT COUNT(*) INTO :id FROM SQLDEMO/ORDERS;
+dsply &#x27;Deleted &#x27; + %char(rows) + &#x27;, rolled back, rows: &#x27; + %char(id);
+
+exec sql DELETE FROM SQLDEMO/ORDERS WHERE ID = 99;
+dsply &#x27;Nothing to delete: &#x27; + %char(SQLCODE);
+exec sql DROP TABLE SQLDEMO/ORDERS;
+*inlr = *on;</code></pre><h2 id="what-you-can-write">What you can write</h2><ul><li>Any statement of the SQL subset: <code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>CREATE TABLE</code>, <code>CREATE INDEX</code>, <code>DROP</code>, <code>BEGIN</code>, <code>COMMIT</code>, <code>ROLLBACK</code>.</li><li><code>SELECT ... INTO :a, :b</code> reads one row. No row gives SQLCODE 100; more than one is an error, so use a cursor.</li><li>Cursors: <code>DECLARE c CURSOR FOR SELECT ...</code>, <code>OPEN c</code>, <code>FETCH c INTO :a, :b</code> until SQLCODE 100, <code>CLOSE c</code>. They read forward only and do not see changes made after OPEN.</li><li>A transaction started with <code>BEGIN</code> lasts until <code>COMMIT</code> or <code>ROLLBACK</code>; if the program ends with it still open, it is rolled back.</li><li><code>INCLUDE SQLCA</code> and <code>BEGIN</code>/<code>END DECLARE SECTION</code> are accepted and change nothing. <code>WHENEVER</code> is not supported: test SQLCODE after each statement.</li></ul><h2 id="sqlcode-and-sqlstate">SQLCODE and SQLSTATE</h2><p>The precompiler declares four variables, set after every statement: <code>SQLCODE</code> (0 it worked, 100 no row, below 0 it failed), <code>SQLSTATE</code> (the standard five-character class), <code>SQLERRMC</code> (the system's message when it failed) and <code>SQLROWS</code> (rows read or changed). The full table is in the reference below.</p><h2 id="reference">Reference</h2><p>A COBOL or RPG program can hold SQL statements between <code>EXEC SQL</code> and
+<code>END-EXEC</code> (COBOL) or <code>EXEC SQL</code> and <code>;</code> (RPG), with program variables in
+them written as <code>:name</code>. Two commands compile such a program inside
+Open400i:</p>
+<pre><code class="language-text">Open400i&gt; CRTSQLCBL PGM(CUSTSQL) SRCSTMF(custsql.cob)
+Compiling custsql.cob into program CUSTSQL, step 1 of 3: sqlpre turns the embedded SQL into calls in CUSTSQL-sql.cob.
+...
+Step 2 of 3: cobc translates CUSTSQL-sql.cob into CUSTSQL.c.
+...
+Step 3 of 3: occ compiles CUSTSQL.c into CUSTSQL.PGM.
+Open400i&gt; CALL CUSTSQL
+</code></pre>
+<p><code>CRTSQLRPG PGM(name) SRCSTMF(file.rpgle)</code> does the same for RPG, with rpgc
+in step 2. The statements are those of the <code>SQL</code> command (chapter 7):
+tables are record files, so the same data is open to <code>DSPPFM</code>, the RPG and
+COBOL file operations and SQL alike.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Part</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sqlpre.c</code></td>
+<td>The precompiler (<code>SQLPRE.PGM</code>, built by <code>make sql</code> with occ)</td>
+</tr>
+<tr>
+<td><code>o4sql.h</code></td>
+<td>The run-time, compiled into librpg.a and libcob.a</td>
+</tr>
+<tr>
+<td><code>build_sql.py</code></td>
+<td>Builds <code>SQLPRE.PGM</code> for an Open400i disk</td>
+</tr>
+<tr>
+<td><code>examples/</code></td>
+<td><code>custsql.cob</code> (COBOL) and <code>ordsql.rpgle</code> (RPG)</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td><code>whenever.rpgle</code>, which the precompiler must refuse</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-a-program">In a program</h2>
+<pre><code class="language-cobol">           MOVE 2 TO WS-ID
+           EXEC SQL
+               SELECT NAME, BAL INTO :WS-NAME, :WS-BAL
+                 FROM SQLDEMO/CUSTOMER WHERE ID = :WS-ID
+           END-EXEC
+           IF SQLCODE = 0
+               DISPLAY WS-NAME
+           END-IF
+</code></pre>
+<pre><code class="language-rpgle">exec sql DECLARE ADAS CURSOR FOR
+           SELECT ID, AMOUNT FROM SQLDEMO/ORDERS WHERE CUST = :cust;
+exec sql OPEN ADAS;
+exec sql FETCH ADAS INTO :id, :amount;
+dow SQLCODE = 0;
+  dsply %char(id) + ': ' + %char(amount);
+  exec sql FETCH ADAS INTO :id, :amount;
+enddo;
+exec sql CLOSE ADAS;
+</code></pre>
+<ul>
+<li>Any statement of the SQL subset can be embedded: <code>INSERT</code>, <code>UPDATE</code>,
+  <code>DELETE</code>, <code>CREATE TABLE</code>, <code>CREATE INDEX</code>, <code>DROP</code>, <code>BEGIN</code>, <code>COMMIT</code>,
+  <code>ROLLBACK</code>. A host variable (<code>:name</code>) stands for a value; a character
+  variable becomes a quoted text (trailing blanks dropped), a number its
+  digits.</li>
+<li><code>SELECT ... INTO :a, :b FROM ...</code> reads one row. No row gives
+  SQLCODE 100; more than one is an error (use a cursor).</li>
+<li><code>DECLARE name CURSOR FOR SELECT ...</code>, then <code>OPEN name</code>, <code>FETCH [NEXT]
+  [FROM] name INTO :a, :b</code> until SQLCODE is 100, and <code>CLOSE name</code>. OPEN
+  runs the SELECT with the host variables' values at that moment and
+  keeps all its rows in the program (at most 32 KiB of values; use WHERE
+  or <code>FETCH FIRST n ROWS ONLY</code> for more), so the cursor reads only
+  forward and does not see later changes. At most 8 cursors open at once
+  and 16 declared per program.</li>
+<li><code>INCLUDE SQLCA</code> and <code>BEGIN</code>/<code>END DECLARE SECTION</code> are accepted and
+  change nothing. <code>WHENEVER</code> is not supported: test SQLCODE.</li>
+</ul>
+<p>After each statement four variables, which the precompiler declares, tell
+what happened:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>COBOL</th>
+<th>RPG</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SQLCODE</code></td>
+<td><code>PIC S9(9)</code></td>
+<td><code>INT(10)</code></td>
+<td>0 it worked; 100 no row (SELECT INTO, FETCH at the end, UPDATE or DELETE that changed nothing); below 0 it failed: minus the Open400i message number (-17 a duplicate key, -2 no such table or column, -22 a statement or value that is not valid)</td>
+</tr>
+<tr>
+<td><code>SQLSTATE</code></td>
+<td><code>PIC X(5)</code></td>
+<td><code>CHAR(5)</code></td>
+<td>The standard SQL class: <code>00000</code>, <code>02000</code> no data, <code>23505</code> duplicate key, <code>42704</code> undefined name, <code>42601</code> syntax, <code>21000</code> more than one row, <code>24501</code> cursor not open</td>
+</tr>
+<tr>
+<td><code>SQLERRMC</code></td>
+<td><code>PIC X(70)</code></td>
+<td><code>CHAR(70)</code></td>
+<td>The system's message when it failed</td>
+</tr>
+<tr>
+<td><code>SQLROWS</code></td>
+<td><code>PIC 9(9)</code></td>
+<td><code>INT(10)</code></td>
+<td>Rows read (SELECT, FETCH) or changed (INSERT, UPDATE, DELETE)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A program's statements belong to one SQL session: a transaction started
+with <code>BEGIN</code> covers its later statements until <code>COMMIT</code> or <code>ROLLBACK</code>, and
+is rolled back if the program ends with it still open. <code>CREATE TABLE</code> and
+the like print the system's own messages, as the commands they run do.</p>
+<h2 id="how-it-works">How it works</h2>
+<p><code>sqlpre</code> replaces each statement by a call that the compiler already
+understands, and keeps the original as comments (COBOL) or keeps the
+line count (RPG):</p>
+<ul>
+<li>COBOL: <code>CALL "O4SQL" USING SQLCODE SQLSTATE SQLERRMC SQLROWS O4SQL-Snnn
+  vars...</code>, where <code>O4SQL-Snnn</code> is a constant added to WORKING-STORAGE
+  with the statement's header (below). libcob's resolver finds <code>O4SQL</code> in
+  <code>languages/cobol/open400i_sql.c</code>, which reads the fields' types and
+  calls <code>o4sql.h</code>.</li>
+<li>RPG: <code>O4SQL 'header' : SQLCODE : SQLSTATE : SQLERRMC : SQLROWS : vars;</code>,
+  a statement of rpgc's own that calls the run-time in <code>rpgrt.c</code>. The
+  declarations of the four variables are added after <code>**FREE</code>, so rpgc's
+  messages count one line more than the source has.</li>
+</ul>
+<p>The header is <code>op:nout:cursor:statement</code>: op <code>X</code> runs the statement,
+<code>O</code> opens a cursor, <code>F</code> fetches, <code>C</code> closes; the first <code>nout</code> variables
+take values (INTO), the rest stand for the <code>?</code> marks in the statement, in
+order. The run-time puts the values into the statement and runs it with
+the SQL system call (31, docs/mi-abi-v1.md), which runs it in the kernel's
+SQL code without writing to the console and hands back the rows as text.</p>
+<p>All of this is Open400i's own code (MIT License).</p>
+<nav class="book-pager" aria-label="Chapters"><a class="prev" href="rpg.html">← 14. RPG programming</a><a class="next" href="commands.html">16. Command reference →</a></nav>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

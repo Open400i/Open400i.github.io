@@ -11,7 +11,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
 <div class="docs-layout">
-<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a class="selected" aria-current="page" href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a class="selected" aria-current="page" href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><a href="sql.html">15. Embedded SQL in COBOL and RPG</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">16. Command reference</a><a href="message-ids.html">17. Message IDs</a><a href="troubleshooting.html">18. Troubleshooting</a><a href="glossary.html">19. Glossary</a></nav></details>
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 12</p><h1>C programming</h1>
 <p class="lead">occ is Open400i's own C11 compiler. It runs inside the system, writes 64-bit PowerPC programs directly, and compiles itself.</p>
@@ -47,7 +47,7 @@ the same as the copy built on the host. <code>make check-occ</code> checks this.
 generator, and the larger compilers are far too big to bring up inside a
 young operating system. A compiler of our own also keeps the project's rule
 of original code only.</p>
-<h2>Using it inside Open400i</h2>
+<h2 id="using-it-inside-open400i">Using it inside Open400i</h2>
 <pre><code class="language-text">Open400i&gt; EDTSTMF hello.c                (or seed the file with the host tools)
 Open400i&gt; CRTBNDC PGM(HELLO) SRCSTMF(hello.c)
 Compiling hello.c into program HELLO (stream file HELLO.PGM).
@@ -74,7 +74,7 @@ Hello, Bestia, from a program compiled inside Open400i!
 <li>A compile may take up to 300 seconds (CRTBNDC raises the time limit for
   it); a hello-world program takes about 1 second.</li>
 </ul>
-<h2>Objects and libraries</h2>
+<h2 id="objects-and-libraries">Objects and libraries</h2>
 <pre><code class="language-text">occ -c a.c b.c                 a.o and b.o (one object per source)
 occ -a -o libx.a a.o b.o       a library of objects
 occ -o PROG.PGM main.c libx.a  link: sources, objects and libraries
@@ -89,7 +89,7 @@ way (<a href="cobol.html">languages/cobol</a>).</p>
 <p>Memory: everything occ allocates while compiling one file (tokens, syntax
 trees, types) is freed once that file's object is made, so a link of a large
 program fits in the about 61 MiB an Open400i program may use.</p>
-<h2>The language</h2>
+<h2 id="the-language">The language</h2>
 <p>C11 without the optional parts (no threads, atomics, complex numbers or
 variable-length arrays):</p>
 <ul>
@@ -111,7 +111,7 @@ variable-length arrays):</p>
 <li><code>__syscall(number, args...)</code> makes an Open400i system call
   (<code>&lt;open400i.h&gt;</code> names them).</li>
 </ul>
-<h2>The C library</h2>
+<h2 id="the-c-library">The C library</h2>
 <p><code>lib/libc.c</code> is compiled with every program (<code>-nostdlib</code> leaves it out). The
 headers in <code>include/</code> are written by <code>mkheaders.py</code>.</p>
 <ul>
@@ -138,7 +138,7 @@ headers in <code>include/</code> are written by <code>mkheaders.py</code>.</p>
   typed on the console (the INPUT system call shows <code>Input&gt;</code> and waits
   for one line).</li>
 </ul>
-<h2>How it works</h2>
+<h2 id="how-it-works">How it works</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -191,7 +191,7 @@ ELFv2 layout: arguments in <code>r3</code>-<code>r10</code> and <code>f1</code>-
 on every call, and a hidden first argument for a struct result. Programs are
 linked at 0x10000000, the start of the Open400i user segment. The code is
 not optimized; correctness came first.</p>
-<h2>Building and checking</h2>
+<h2 id="building-and-checking">Building and checking</h2>
 <pre><code class="language-bash">make build/occ-host          # the compiler for the development machine
 make build/occ.elf           # the compiler for Open400i
 make check-occ               # all of the checks below, in QEMU

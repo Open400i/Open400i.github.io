@@ -11,11 +11,11 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
 <div class="docs-layout">
-<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a class="selected" aria-current="page" href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a class="selected" aria-current="page" href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><a href="sql.html">15. Embedded SQL in COBOL and RPG</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">16. Command reference</a><a href="message-ids.html">17. Message IDs</a><a href="troubleshooting.html">18. Troubleshooting</a><a href="glossary.html">19. Glossary</a></nav></details>
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 7</p><h1>Record files and SQL</h1>
 <p class="lead">Fixed-length record files with fields and keys, the SQL subset over them, and data queues, with a tutorial.</p>
-<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#tutorial-a-small-shop-database">Tutorial: a small shop database</a><a href="#record-files">Record files</a><a href="#sql">SQL</a><a href="#sql-statement-summary">SQL statement summary</a><a href="#data-queues">Data queues</a></nav><h2 id="tutorial-a-small-shop-database">Tutorial: a small shop database</h2>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#tutorial-a-small-shop-database">Tutorial: a small shop database</a><a href="#record-files">Record files</a><a href="#keys-and-logical-files">Keys and logical files</a><a href="#sql">SQL</a><a href="#sql-statement-summary">SQL statement summary</a><a href="#data-queues">Data queues</a></nav><h2 id="tutorial-a-small-shop-database">Tutorial: a small shop database</h2>
 <p>Build a small product table, query it, change it, and back it up. Sign on as <code>STUDENT</code>.</p>
 <p><strong>1. Create a library and a table.</strong></p>
 <pre><code class="language-text">Open400i&gt; CRTLIB SHOP
@@ -116,7 +116,53 @@ numbers (no packed, date or decimal-place types), only one simple unique
 key, no logical files, members, journaling or commitment control,
 the file is at most 65536 bytes, and <code>ADDRCD</code>, <code>CHGRCD</code>,
 <code>DLTRCD</code> and <code>RTVRCD</code> are Open400i commands, not IBM i ones. <code>make
-check-record-file</code> covers it.</p><h2 id="sql">SQL</h2>
+check-record-file</code> covers it.</p><h2 id="keys-and-logical-files">Keys and logical files</h2>
+<p>A record file with fields can have a <strong>key</strong> of up to 8 of its fields, each ascending or descending. The key is unique unless you say <code>UNIQUE(*NO)</code>. A <strong>logical file</strong> is another key over the same records: it holds no data of its own, and reading through it gives the physical file's records in its own key order.</p>
+<pre><code class="language-text">CRTPF library/file FIELDS(name:An|Sn|L|T|Z ...) [KEYFLD(field [*DESCEND] ...)] [UNIQUE(*YES|*NO)]
+CRTLF library/lf PFILE(library/file) KEYFLD(field [*DESCEND] ...) [UNIQUE(*YES|*NO)]
+DSPDBR library/file
+</code></pre>
+<p>Field types: <code>An</code> text of n characters (1-128), <code>Sn</code> a signed whole number of n digits (1-9), <code>L</code> a date, <code>T</code> a time, <code>Z</code> a timestamp. At most 8 fields and 128 bytes per record.</p>
+<p><strong>Tutorial: orders in two orders.</strong></p>
+<ol>
+<li>Make a file of orders keyed by customer, then order number. The key has two fields, so one customer's orders sit together:</li>
+</ol>
+<pre><code class="language-text">Open400i&gt; CRTLIB SHOP
+Open400i&gt; CRTPF SHOP/ORDERS FIELDS(ID:S4 CUST:A6 AMOUNT:S7) KEYFLD(CUST ID)
+</code></pre>
+<ol>
+<li>Add a logical file that lists the same orders by amount, largest first. Its key may repeat, because two orders can have the same amount:</li>
+</ol>
+<pre><code class="language-text">Open400i&gt; CRTLF SHOP/BYAMT PFILE(SHOP/ORDERS) KEYFLD(AMOUNT *DESCEND ID)
+</code></pre>
+<ol>
+<li>Add a few records and look at them:</li>
+</ol>
+<pre><code class="language-text">Open400i&gt; ADDRCD SHOP/ORDERS VALUES(1 ADA 1500)
+Open400i&gt; ADDRCD SHOP/ORDERS VALUES(2 BOB 250)
+Open400i&gt; ADDRCD SHOP/ORDERS VALUES(3 ADA 990)
+Open400i&gt; DSPPFM SHOP/ORDERS
+Open400i&gt; DSPDBR SHOP/ORDERS
+</code></pre>
+<p><code>DSPPFM</code> lists the records. <code>DSPDBR</code> shows the logical files built over a file, with their keys.</p>
+<ol>
+<li>See all your database files at once:</li>
+</ol>
+<pre><code class="language-text">Open400i&gt; WRKFILE SHOP
+Database files you can read:
+  FILE                  TYPE  RECORDS  KEY
+  SHOP/ORDERS           PF          3  CUST ID
+  SHOP/BYAMT            LF          3  AMOUNT *DESCEND ID, over SHOP/ORDERS
+</code></pre>
+<p><code>WRKFILE</code> lists the physical (PF) and logical (LF) files you can read, with their live records and key; a logical file names the physical file under it, and a file without a key shows <code>(arrival order)</code>. Without a library it lists every library. On a 5250 session the same list is the <strong>Work with Database Files</strong> screen (Database and SQL menu, option 7): type 5 next to a file to see its records (<code>DSPPFM</code>), 6 for its fields (<code>DSPFFD</code>), 8 for the logical files over it (<code>DSPDBR</code>) or 4 to delete it (<code>DLTOBJ</code>).</p>
+<p><strong>How keys behave.</strong></p>
+<ul>
+<li>Every write, through the physical file or any of its logical files, checks the physical file's key (if unique) and the key of every unique logical file. A duplicate is refused (message OPN0017, SQLCODE -17, RPG1021, COBOL status 22).</li>
+<li>A physical file that has logical files over it cannot be deleted; delete the logical files first (<code>DLTOBJ SHOP/BYAMT</code>).</li>
+<li>SQL sees the same files: <code>CREATE TABLE ... PRIMARY KEY (...)</code> makes a keyed physical file, and <code>CREATE [UNIQUE] INDEX lib/ix ON lib/t (col [ASC|DESC], ...)</code> makes a logical file, as <code>CRTLF</code> does. <code>DROP INDEX lib/ix</code> removes it.</li>
+<li>COBOL (<code>ORGANIZATION INDEXED</code>) and RPG (<code>DCL-F ... KEYED</code>) programs read these files in key order, with partial keys: see <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/cobol.html#files-on-record-files">chapter 13</a> and <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/rpg.html#record-files-in-key-order">chapter 14</a>.</li>
+</ul>
+<p><strong>Limits.</strong> Up to 8 logical files per physical file, 64 KiB of records per file. A logical file takes all of the physical file's fields; there is no select/omit and no join. Key order is worked out on each read, not kept as a stored index.</p><h2 id="sql">SQL</h2>
 <p>The command <code>SQL statement</code> (also a script step) runs a
 small SQL subset over record files with fields (<code>kernel/sql.c</code>; <code>HELP SQL</code>
 lists the forms):</p>
@@ -160,6 +206,10 @@ table and no journal.</p><h2 id="sql-statement-summary">SQL statement summary</h
 <tr>
 <td>Drop</td>
 <td><code>DROP TABLE lib/t</code></td>
+</tr>
+<tr>
+<td>Index</td>
+<td><code>CREATE [UNIQUE] INDEX lib/ix ON lib/t (col [ASC|DESC], ...)</code> makes a logical file; <code>DROP INDEX lib/ix</code></td>
 </tr>
 <tr>
 <td>Insert</td>

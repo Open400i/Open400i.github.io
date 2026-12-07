@@ -21,14 +21,14 @@
 <li><b>M2 User mode and program ABI</b><span class="tag done">DONE</span><p>ELF programs in problem state with Open400i's own system calls.</p></li>
 <li><b>M3 Object store</b><span class="tag done">DONE</span><p>Crash-safe named objects, owners and authority. Single-level storage is not implemented.</p></li>
 <li><b>M4 Jobs, users and commands</b><span class="tag done">DONE</span><p>Profiles, command shell, scripts, job queues and logs, messages, audit log.</p></li>
-<li><b>M5 Database and networking</b><span class="tag part">FIRST PART</span><p>Record files, an SQL subset, data queues, save files, the LAN driver and IPv4. Still missing: NULL, joins, grouping, journals, DHCP/DNS, more than one connection, encryption.</p></li>
-<li><b>M6 5250 and languages</b><span class="tag done">DONE</span><p>5250 sessions with sign-on, menus, work-with and message screens; C, COBOL and RPG compilers inside Open400i.</p></li>
+<li><b>M5 Database and networking</b><span class="tag part">FIRST PART</span><p>Record files with keys and logical files, an SQL subset, data queues, save files, the LAN driver and IPv4. Still missing: NULL, joins, grouping, journals, DHCP/DNS, more than one connection, encryption.</p></li>
+<li><b>M6 5250 and languages</b><span class="tag done">DONE</span><p>5250 sessions with sign-on, menus, work-with and message screens; C, COBOL and RPG compilers inside Open400i, with native keyed file access and embedded SQL for COBOL and RPG.</p></li>
 <li><b>M7 Hardening and release</b><span class="tag part">FIRST PART</span><p>Architecture and format documents, supported settings, a reproducible 0.6.0 archive, upgrade notes and a security review. Still open: parser fuzzing and the plain-text network services.</p></li>
 </ol>
 <h2>Next up</h2>
 <ul>
-<li>RPG: fixed form, the RPG cycle, %EDITW, a date type, display files and program calls <span class="tag next">NEXT</span></li>
-<li>COBOL: indexed files and dynamic CALL <span class="tag next">NEXT</span></li>
+<li>RPG: fixed form, the RPG cycle, TIME and TIMESTAMP types, display and printer files <span class="tag next">NEXT</span></li>
+<li>COBOL: the screen section <span class="tag next">NEXT</span></li>
 <li>More of the 5250 data stream: prompting and help</li>
 <li>Concurrent jobs and a virtual-memory manager</li>
 </ul>

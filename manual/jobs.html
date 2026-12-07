@@ -11,7 +11,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="doc-head book-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span class="book-label">USER MANUAL</span><a href="../docs/index.html">Docs</a><a href="../index.html">← Home</a></div></header>
 <div class="docs-layout">
-<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a class="selected" aria-current="page" href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">15. Command reference</a><a href="message-ids.html">16. Message IDs</a><a href="troubleshooting.html">17. Troubleshooting</a><a href="glossary.html">18. Glossary</a></nav></details>
+<details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a href="messages.html">8. Messages and display files</a><a class="selected" aria-current="page" href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><a href="sql.html">15. Embedded SQL in COBOL and RPG</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">16. Command reference</a><a href="message-ids.html">17. Message IDs</a><a href="troubleshooting.html">18. Troubleshooting</a><a href="glossary.html">19. Glossary</a></nav></details>
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 9</p><h1>Jobs and command scripts</h1>
 <p class="lead">Submit work to the job queue, run it, read its log, and write command scripts with variables, conditions and loops.</p>
@@ -347,7 +347,7 @@ It is <strong>not</strong> IBM i CL, and scripts written for it are not claimed 
 IBM i, or the other way round. The differences that matter most are listed at
 the end.</p>
 <p><code>HELP SCRIPT</code> at the console prints a one-screen summary.</p>
-<h3>Steps</h3>
+<h3 id="steps">Steps</h3>
 <ul>
 <li>A script is one object of up to 1024 bytes. Steps are separated by <code>;</code> or
   line ends; each step is up to 95 characters after trimming.</li>
@@ -360,7 +360,7 @@ the end.</p>
   it, the expanded form follows as <code>= step</code>.</li>
 <li>A job stops after 256 steps (exit status 5).</li>
 </ul>
-<h3>Commands allowed in a script</h3>
+<h3 id="commands-allowed-in-a-script">Commands allowed in a script</h3>
 <p><code>CALL program</code>, <code>SNDMSG text</code> (writes the text to the job log),
 <code>SNDMSG TOUSR(profile|*ALL) text</code>, <code>CRTLIB</code>, <code>CRTOBJ</code>, <code>ADDLINE</code>, <code>DSPOBJ</code>, <code>DLTOBJ</code>,
 <code>DLTLIB</code>, <code>CHGOBJOWN</code>, <code>WRKOBJ</code>, <code>WRKLIB</code>, <code>SBMJOB SCRIPT library/name</code>,
@@ -373,7 +373,7 @@ never inside the current job; a failed submit can be caught with
 else (including commands that would prompt, such as <code>CHGPWD</code>) stops the job
 with exit status 1. Object commands report their own errors (for example
 "Library not found") and the script continues.</p>
-<h3>Statements</h3>
+<h3 id="statements">Statements</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -527,7 +527,7 @@ and parentheses; <code>''</code> inside quotes is one quote. A <code>;</code> al
 even inside quotes.</p>
 <p>Up to 16 variables per job; names are 1-10 characters after <code>&amp;</code>. Variables
 exist only while their job runs.</p>
-<h3>Record files</h3>
+<h3 id="record-files">Record files</h3>
 <p><code>RTVRCD FILE(library/file) RRN(n) VAR(&amp;name)</code> copies record n of a record
 file (see the user manual), without trailing blanks, into a <code>*CHAR</code> variable.
 For a keyed file, <code>KEY(value)</code> instead of <code>RRN(n)</code> finds the record with
@@ -558,7 +558,7 @@ CHGVAR VAR(&amp;N) VALUE(&amp;N + 1);ENDDO
 </code></pre>
 <p><code>CRTPF</code>, <code>ADDRCD</code>, <code>CHGRCD</code>, <code>DLTRCD</code>, <code>DSPPFM</code> and <code>CLRPFM</code> work as script
 steps too, and their failures can be monitored.</p>
-<h3>Program parameters</h3>
+<h3 id="program-parameters">Program parameters</h3>
 <p><code>CALL program PARM(value ...)</code> passes up to 4 values of up to 32
 characters to a program (see <code>docs/mi-abi-v1.md</code>, call 18). Variables are
 substituted first, and a quoted value may hold blanks. The program gets
@@ -570,7 +570,7 @@ none). It is stored even when the program fails (exit status not 0), so
 the next step's <code>MONMSG</code> can use it. A value longer than the variable, or
 a <code>*DEC</code>/<code>*LGL</code> variable, stops the job. <code>&amp;var</code> inside <code>RTNVAL()</code> is not
 substituted.</p>
-<h3>Asking the operator</h3>
+<h3 id="asking-the-operator">Asking the operator</h3>
 <p><code>SNDUSRMSG MSG(text) [VALUES(a b ...)] [DFT(v)] [MSGRPY(&amp;var)]</code>
  shows <code>text</code> on the console. With <code>MSGRPY</code> it is an inquiry:
 the job waits at the console for a reply, folds it to uppercase, and stores
@@ -585,7 +585,7 @@ not.</p>
 SNDUSRMSG MSG('Clear the work file?') VALUES(Y N) DFT(N) MSGRPY(&amp;R)
 IF COND(&amp;R *EQ Y) THEN(CLRPFM DEMO/WORK)
 </code></pre>
-<h3>Message IDs</h3>
+<h3 id="message-ids">Message IDs</h3>
 <p>Every failure message a command prints belongs to a class
 with an ID, <code>OPN</code> and four digits. <code>DSPMSGD</code> lists them:</p>
 <div class="table-wrap"><table>
@@ -665,7 +665,7 @@ CALL nosuch;MONMSG MSGID(OPN0000);RCVMSG MSGID(&amp;M);SNDMSG why=&amp;M
 behind an ID, no <code>CPF</code> IDs, no generic IDs other than <code>OPN0000</code>, and
 <code>RCVMSG</code> has no queue, type or text. One ID covers a whole class of
 failures, and the console shows only the text, not the ID.</p>
-<h3>Data queues</h3>
+<h3 id="data-queues">Data queues</h3>
 <p><code>RCVDTAQ DTAQ(library/name) VAR(&amp;name)</code> removes the oldest entry of a data
 queue (see the user manual) and stores it in a <code>*CHAR</code> variable. An empty queue
 is a command failure ("Data queue is empty."). <code>WAIT(seconds)</code> (1-60,
@@ -683,7 +683,7 @@ whose first k characters compare to the key as <code>ORDER(*EQ|*NE|*GT|*GE|*LT|
 *LE)</code> says (default <code>*EQ</code>; the key is padded with blanks). <code>KEY</code> is
 substituted, so <code>KEY(&amp;K)</code> works; no match is a command failure ("No entry
 with a matching key."), and <code>ORDER</code> without <code>KEY</code> stops the job.</p>
-<h3>Exit status</h3>
+<h3 id="exit-status">Exit status</h3>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -720,7 +720,7 @@ with a matching key."), and <code>ORDER</code> without <code>KEY</code> stops th
 </table></div>
 <p>The submitter also gets a <code>*SYSTEM</code> message with the job ID and status, and
 <code>DSPJOB id</code> shows the captured log (up to 2 KiB).</p>
-<h3>Example</h3>
+<h3 id="example">Example</h3>
 <pre><code class="language-text">DCL VAR(&amp;I) TYPE(*DEC) LEN(2)
 L: CHGVAR VAR(&amp;I) VALUE(&amp;I + 1)
 CRTOBJ DEMO/ITEM&amp;I made
@@ -732,7 +732,7 @@ ELSE CMD(SNDMSG odd)
 ends at the first character that cannot be part of a name, so <code>ITEM&amp;I</code> works.
 <code>make check-script-numbers</code> runs exactly these steps (joined with <code>;</code> in one
 <code>CRTOBJ</code>; <code>ADDLINE</code> per line works as well).</p>
-<h3>Differences from IBM i CL</h3>
+<h3 id="differences-from-ibm-i-cl">Differences from IBM i CL</h3>
 <p>These are the differences known to matter; the list is not exhaustive, and
 nothing here has been checked against a real IBM i system.</p>
 <ul>

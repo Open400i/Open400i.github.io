@@ -26,7 +26,7 @@
 <h2 id="messages">Messages</h2>
 <p>Each profile has a message queue of 8 messages. <code>SNDMSG TOUSR(profile|*ALL)</code> sends, <code>DSPMSG</code> lists, and finished batch jobs leave a completion message. Scripts can ask the operator an inquiry with <code>SNDUSRMSG ... MSGRPY(&amp;R)</code>. In a 5250 session unread messages light the message-waiting indicator.</p>
 <h2 id="database">Record files and SQL</h2>
-<p>A record file holds fixed-length records with relative record numbers, and may have typed fields (text, zoned numbers, dates, times, timestamps) and one unique key: <code>CRTPF</code>, <code>ADDRCD</code>, <code>CHGRCD</code>, <code>DSPPFM</code>. The <code>SQL</code> command runs CREATE and DROP TABLE, INSERT, SELECT with WHERE, ORDER BY and aggregates, UPDATE, DELETE, and one-table BEGIN, COMMIT and ROLLBACK over them.</p>
+<p>A record file holds fixed-length records with relative record numbers, and may have typed fields (text, zoned numbers, dates, times, timestamps) and a key of up to 8 fields, ascending or descending, unique or not: <code>CRTPF</code>, <code>ADDRCD</code>, <code>CHGRCD</code>, <code>DSPPFM</code>. A logical file (<code>CRTLF</code>, or SQL <code>CREATE INDEX</code>) is another key over the same records; <code>DSPDBR</code> lists them, and <code>WRKFILE [library]</code> (menu 4, option 7: Work with Database Files) lists all your files with their records and keys. The <code>SQL</code> command runs CREATE and DROP TABLE, INSERT, SELECT with WHERE, ORDER BY and aggregates, UPDATE, DELETE, and one-table BEGIN, COMMIT and ROLLBACK over them.</p>
 <pre><code>SQL CREATE TABLE SHOP/ITEMS (ID INT PRIMARY KEY, NAME CHAR(12), PRICE DECIMAL(7), ADDED DATE)
 SQL INSERT INTO SHOP/ITEMS VALUES (1, 'apple', 120, '2026-12-01')
 SQL SELECT NAME, PRICE FROM SHOP/ITEMS WHERE PRICE &gt; 100 ORDER BY PRICE DESC</code></pre>
@@ -34,7 +34,7 @@ SQL SELECT NAME, PRICE FROM SHOP/ITEMS WHERE PRICE &gt; 100 ORDER BY PRICE DESC<
 <h2 id="network">Networking</h2>
 <p>A driver for the pseries virtual LAN and a small IPv4 stack: ARP, ICMP echo, UDP echo, and one TCP connection at a time for the remote console (port 23) or a 5250 session (port 5250). <code>NETSTAT</code> and <code>PING</code> show it working.</p>
 <h2 id="rpg">Languages</h2>
-<p>C, COBOL and RPG compile inside the system. See <a href="languages.html">C, COBOL &amp; RPG</a>.</p>
+<p>C, COBOL and RPG compile inside the system. COBOL and RPG read the same record files natively in key order and can hold embedded SQL. See <a href="languages.html">C, COBOL &amp; RPG</a>.</p>
 <p><a class="text-link" href="roadmap.html">Next: Roadmap →</a></p>
 </main>
 </div>

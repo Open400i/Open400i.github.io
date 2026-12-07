@@ -44,7 +44,7 @@
     <summary>▤ USER MANUAL</summary>
     <div class="side-links">
       <a href="manual/index.html">▸ Contents</a>
-      <div class="sub-links"><a href="manual/first-session.html">› Tutorial: first session</a><a href="manual/menus.html">› Menus &amp; screens</a><a href="manual/database.html">› Record files &amp; SQL</a><a href="manual/jobs.html">› Jobs &amp; scripts</a><a href="manual/c.html">› C</a><a href="manual/cobol.html">› COBOL</a><a href="manual/rpg.html">› RPG</a><a href="manual/commands.html">› Command reference</a><a href="manual/troubleshooting.html">› Troubleshooting</a></div>
+      <div class="sub-links"><a href="manual/first-session.html">› Tutorial: first session</a><a href="manual/menus.html">› Menus &amp; screens</a><a href="manual/database.html">› Record files &amp; SQL</a><a href="manual/jobs.html">› Jobs &amp; scripts</a><a href="manual/c.html">› C</a><a href="manual/cobol.html">› COBOL</a><a href="manual/rpg.html">› RPG</a><a href="manual/sql.html">› Embedded SQL</a><a href="manual/commands.html">› Command reference</a><a href="manual/troubleshooting.html">› Troubleshooting</a></div>
     </div>
   </details>
   </div>
@@ -66,6 +66,7 @@
      7. Show all commands
      8. About Open400i
      9. Support this project and donate
+    10. Programs and languages
 
     90. Sign off
 
@@ -79,9 +80,9 @@ F3=Exit   F12=Cancel   Enter=Run</pre>
     <section class="feature-strip" id="features" aria-label="Features">
       <article><b class="feature-icon">⬡</b><h3>OBJECT STORE</h3><p>Libraries and objects on a crash-safe disk log</p></article>
       <article><b class="feature-icon">▱</b><h3>COMMANDS &amp; JOBS</h3><p>CL-style commands, scripts, job queues and logs</p></article>
-      <article><b class="feature-icon">▤</b><h3>RECORD FILES &amp; SQL</h3><p>Keyed files and an SQL subset with transactions</p></article>
+      <article><b class="feature-icon">▤</b><h3>RECORD FILES &amp; SQL</h3><p>Keys of several fields, logical files and an SQL subset with transactions</p></article>
       <article><b class="feature-icon">▣</b><h3>5250 GREEN SCREEN</h3><p>Sign-on, menus and work-with screens in a 5250 emulator</p></article>
-      <article><b class="feature-icon">&lt;/&gt;</b><h3>C · COBOL · RPG</h3><p>Compile and run programs inside Open400i</p></article>
+      <article><b class="feature-icon">&lt;/&gt;</b><h3>C · COBOL · RPG</h3><p>Compile and run programs inside Open400i, with keyed file I/O and embedded SQL</p></article>
       <article><b class="feature-icon">✉</b><h3>MESSAGES</h3><p>Message queues, inquiry replies, message-waiting light</p></article>
       <article><b class="feature-icon">⚿</b><h3>SECURITY</h3><p>Profiles, object authority, authorization lists, audit log</p></article>
       <article><b class="feature-icon">⚙</b><h3>QEMU PSERIES</h3><p>POWER8, PPC64 big-endian, virtual disk and LAN</p></article>
@@ -101,25 +102,26 @@ F3=Exit   F12=Cancel   Enter=Run</pre>
 
     <section class="section-block" id="languages">
       <h2 class="section-title">&lt;/&gt; COMPILE INSIDE THE MACHINE</h2>
-      <p class="section-lead">Keep source in a stream file, compile it on Open400i, and run it with CALL. No cross-compiling needed.</p>
+      <p class="section-lead">Keep source in a stream file, compile it on Open400i, and run it with CALL. No cross-compiling needed. To try them, run <code>make cobol rpg sql</code> once, then <code>make run-languages</code> and type <code>DSPSTMF try.txt</code>.</p>
       <div class="compile-grid">
         <article class="compile-card"><h3>C · occ</h3><p>Open400i's own C11 compiler. It rebuilds itself inside the system in about 6 seconds.</p>
 <pre class="code-panel">&gt; CRTBNDC PGM(HELLO) SRCSTMF(hello.c)
 &gt; CALL HELLO PARM(World)
 Hello, World, from a program
 compiled inside Open400i!</pre></article>
-        <article class="compile-card"><h3>COBOL · GnuCOBOL</h3><p>GnuCOBOL 3.2, built for Open400i by occ, runs cobc in the guest.</p>
-<pre class="code-panel">&gt; CRTBNDCBL PGM(ORDERS)
-    SRCSTMF(orders.cob)
-&gt; CALL ORDERS
-Wrote orders.dat, status 00</pre></article>
-        <article class="compile-card"><h3>RPG · rpgc</h3><p>Our own free-form RPG compiler: data structures, record files, MONITOR, %EDITC and more.</p>
+        <article class="compile-card"><h3>COBOL · GnuCOBOL</h3><p>GnuCOBOL 3.2, built for Open400i by occ: copybooks, CALL to RPG and COBOL, and INDEXED files on Open400i record files.</p>
+<pre class="code-panel">&gt; CRTLF SHOP/CUSTNAME
+    PFILE(SHOP/CUST) KEYFLD(NAME)
+&gt; CRTBNDCBL PGM(CUSTFILE)
+    SRCSTMF(custfile.cob)
+&gt; CALL CUSTFILE</pre></article>
+        <article class="compile-card"><h3>RPG · rpgc</h3><p>Our own free-form RPG compiler: READE, CHAIN, SETLL and more in key order, data structures, dates, MONITOR, and embedded SQL with CRTSQLRPG.</p>
 <pre class="code-panel">&gt; CRTBNDRPG PGM(STOCK)
     SRCSTMF(stock.rpgle)
 &gt; CALL STOCK
 DSPLY  3 items worth 206.98</pre></article>
       </div>
-      <a class="panel-link" href="docs/languages.html">Languages guide →</a>
+      <a class="panel-link" href="docs/languages.html">Languages guide →</a> <a class="panel-link" href="manual/sql.html">Embedded SQL tutorial →</a>
     </section>
 
     <section class="bottom-panels">
@@ -144,12 +146,12 @@ $ make run</pre>
         <div class="status-row"><span>Object store</span><i><b style="width:80%"></b></i><em>Working</em></div>
         <div class="status-row"><span>Commands &amp; jobs</span><i><b style="width:75%"></b></i><em>Working</em></div>
         <div class="status-row"><span>Security</span><i><b style="width:70%"></b></i><em>Working</em></div>
-        <div class="status-row"><span>Record files &amp; SQL</span><i><b style="width:55%"></b></i><em>Subset</em></div>
+        <div class="status-row"><span>Record files &amp; SQL</span><i><b style="width:65%"></b></i><em>Subset</em></div>
         <div class="status-row"><span>Networking</span><i><b style="width:40%"></b></i><em>Basic</em></div>
         <div class="status-row"><span>5250 sessions</span><i><b style="width:75%"></b></i><em>Working</em></div>
         <div class="status-row"><span>C compiler</span><i><b style="width:75%"></b></i><em>Working</em></div>
-        <div class="status-row"><span>COBOL</span><i><b style="width:60%"></b></i><em>Working</em></div>
-        <div class="status-row"><span>RPG</span><i><b style="width:50%"></b></i><em>Growing</em></div>
+        <div class="status-row"><span>COBOL</span><i><b style="width:70%"></b></i><em>Working</em></div>
+        <div class="status-row"><span>RPG</span><i><b style="width:65%"></b></i><em>Working</em></div>
         <p class="status-note">Bars are a rough picture, not measured completion. Status of the current 0.6.0 source tree.</p>
         <a class="panel-link" href="docs/roadmap.html">See project roadmap →</a>
       </article>
