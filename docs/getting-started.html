@@ -9,12 +9,16 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 01</span><a href="../index.html">← Home</a></div></header>
+<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 01</span><a href="../download.html">Download</a><a href="../index.html">← Home</a></div></header>
 <div class="docs-layout">
 <details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><b class="side-group">HANDBOOK</b><a href="index.html">Overview</a><a class="selected" aria-current="page" href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a href="about.html">About</a><b class="side-group">USER MANUAL</b><a href="../manual/index.html">Open the user manual →</a></nav></details>
 <main class="doc-content" id="main">
 <p class="kicker">01 / SETUP</p><h1>Getting started</h1>
-<p class="lead">Prepare an Ubuntu host, build the kernel, boot it in QEMU and sign on.</p>
+<p class="lead">Prepare a host, build the kernel, boot it in QEMU and sign on. Open400i runs on Linux and, through QEMU, on macOS and Windows.</p>
+<div class="callout"><b>Coming soon:</b> ready-to-run releases for Windows and macOS are in the works and will be published on <a href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">GitHub Releases</a>.</div>
+<h2 id="host">Which computers can run it</h2>
+<p>Open400i is a QEMU guest, so it runs wherever QEMU's 64-bit PowerPC emulator (<code>qemu-system-ppc64</code>) runs. QEMU emulates the POWER8 CPU in software, so it works on Intel and Apple Silicon computers alike.</p>
+<div class="table-wrap"><table><thead><tr><th>Host</th><th>Run Open400i</th><th>Build from source</th></tr></thead><tbody><tr><td>Linux (Ubuntu, x86-64)</td><td>Tested: every check runs here</td><td>Tested</td></tr><tr><td>macOS (Intel or Apple Silicon)</td><td>Should work: QEMU from Homebrew runs the release <code>run.sh</code>. Not tested yet</td><td>Not tested: needs a <code>powerpc64-linux-gnu</code> cross compiler, which Ubuntu packages but macOS does not</td></tr><tr><td>Windows</td><td>Should work: inside WSL (Ubuntu) with the Linux steps, or with QEMU's Windows installer. Not tested yet</td><td>Through WSL with the Linux steps. Not tested yet</td></tr></tbody></table></div>
 <h2>Development target</h2>
 <ul><li>Host: Ubuntu Linux on x86-64</li><li>Cross compiler: <code>powerpc64-linux-gnu-gcc</code> (big-endian ELFv2)</li><li>Guest: QEMU <code>pseries</code> machine, POWER8 CPU, 512 MiB RAM</li><li>Build system: GNU Make</li><li>Tested with QEMU 10.2.1 and its bundled SLOF firmware</li></ul>
 <h2>Get the source</h2>
@@ -39,6 +43,18 @@ make run</code></pre>
 <p>To get the full-screen sign-on and menus, forward port 5250 and connect an emulator such as tn5250 or tn5250j to <code>127.0.0.1:5250</code>. See <a href="5250.html">5250 green screen</a>.</p>
 <h2>Release archive</h2>
 <p><code>make release</code> builds <code>build/open400i-0.6.0.tar.gz</code>: the kernel, a fresh 256 MiB data disk with the sample programs, a <code>run.sh</code> that starts QEMU with the supported settings (remote console on 127.0.0.1:2323, 5250 on 127.0.0.1:5250), the documents and a <code>SHA256SUMS</code> file.</p>
+<h2 id="macos">Run a release on macOS</h2>
+<p>Install QEMU with <a href="https://brew.sh/" target="_blank" rel="noreferrer">Homebrew</a>, then unpack a release archive (made by <code>make release</code> on Linux) and start it:</p>
+<pre><code>brew install qemu
+qemu-system-ppc64 --version          # check it is there
+shasum -a 256 open400i-0.6.0.tar.gz   # compare with the published checksum
+tar xzf open400i-0.6.0.tar.gz
+cd open400i-0.6.0
+shasum -a 256 -c SHA256SUMS
+./run.sh</code></pre>
+<p>macOS has <code>shasum -a 256</code> instead of <code>sha256sum</code>. Everything inside QEMU is the same as on Linux: sign on, leave with Ctrl-A then X, and connect a 5250 emulator to <code>127.0.0.1:5250</code>. macOS has not been tested yet, so please report what you find.</p>
+<h2 id="windows">Windows</h2>
+<p>The simplest way is <b>WSL</b> (Windows Subsystem for Linux) with Ubuntu: open the Ubuntu terminal and follow the Linux steps above, for a release or a build from source. QEMU also has a Windows installer (<a href="https://www.qemu.org/download/#windows" target="_blank" rel="noreferrer">qemu.org/download</a>) that includes <code>qemu-system-ppc64</code>; <code>run.sh</code> is a shell script, so on plain Windows run the same <code>qemu-system-ppc64</code> command it contains from the release folder. Windows has not been tested yet.</p>
 <div class="callout">These are local learning credentials and plain-text network services. Do not use real passwords and never expose the forwarded ports beyond 127.0.0.1.</div>
 <p><a class="text-link" href="build.html">Next: Build the project →</a></p>
 </main>

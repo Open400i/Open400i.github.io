@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Open400i is an independent, open-source learning operating system inspired by the AS/400 tradition. It boots on QEMU's 64-bit PowerPC machine, with a 5250 green screen, an object store, SQL, and C, COBOL and RPG compilers that run inside the system.">
+<meta name="theme-color" content="#03040c">
+<title>Download Open400i</title>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body class="home-page download-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="logo-link" href="index.html" aria-label="Open400i home"><img src="assets/open400i-logo-1200.jpg" srcset="assets/open400i-logo-640.jpg 640w, assets/open400i-logo-1200.jpg 1200w" sizes="(max-width:760px) 92vw, 760px" width="1200" height="400" alt="Open400i logo"></a>
+    <div class="masthead-tag">AN OPEN-SOURCE <br>AS/400-INSPIRED <br>LEARNING <br>OPERATING SYSTEM<br><span class="release-badge">RELEASE 0.6.0</span></div>
+  </div>
+</header>
+<nav class="top-nav" aria-label="Main">
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">MENU <i aria-hidden="true">≡</i></button>
+  <div class="nav-links" id="nav-links">
+    <a href="index.html">HOME</a><a href="index.html#features">FEATURES</a><a href="index.html#screens">SCREENS</a>
+    <a href="docs/languages.html">LANGUAGES</a><a href="docs/index.html">DOCS</a><a href="manual/index.html">USER MANUAL</a>
+    <a href="docs/getting-started.html">GET STARTED</a><a class="active" href="download.html">DOWNLOAD</a><a href="docs/roadmap.html">ROADMAP</a><a href="docs/about.html">ABOUT</a>
+    <a href="https://github.com/MikeWylde/Open400i" target="_blank" rel="noreferrer">◉ GITHUB ↗</a>
+  </div>
+</nav>
+<main class="dl-main" id="main">
+<section class="section-block">
+<h1 class="dl-title">DOWNLOAD OPEN400i</h1>
+<p class="section-lead">Open400i is a QEMU guest: a release archive holds the kernel (<code>open400i.elf</code>), a fresh 256 MiB data disk, a <code>run.sh</code> start script, the README, the license and a <code>SHA256SUMS</code> file. Download it from the project's GitHub Releases page, install QEMU for your system, and start it.</p>
+<p><a class="neon-button pink" href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">⇩ GITHUB RELEASES ↗</a></p>
+<div class="callout"><b>Status:</b> Linux (Debian, Ubuntu) is tested. Ready-to-run releases for <b>Windows</b> and <b>macOS</b> are in the works and will be published on <a href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">GitHub Releases</a>; until then, the steps below for those systems use the same archive and have not been tested yet. If no archive is listed yet, build one from source with <code>make release</code> (<a href="docs/getting-started.html">Getting started</a>).</div>
+</section>
+<section class="section-block" id="linux">
+<h2 class="section-title">🐧 LINUX · DEBIAN / UBUNTU</h2>
+<p class="section-lead">Tested on Ubuntu (x86-64). Other distributions work the same way with their own QEMU package, as long as it provides <code>qemu-system-ppc64</code>.</p>
+<pre class="code-panel"><span class="c"># 1. QEMU for PowerPC</span>
+$ sudo apt update
+$ sudo apt install qemu-system-ppc
+<span class="c"># 2. download open400i-0.6.0.tar.gz from GitHub Releases, then:</span>
+$ sha256sum open400i-0.6.0.tar.gz      <span class="c"># compare with the release page</span>
+$ tar xzf open400i-0.6.0.tar.gz
+$ cd open400i-0.6.0
+$ sha256sum -c SHA256SUMS
+<span class="c"># 3. start it</span>
+$ ./run.sh</pre>
+<p><a class="panel-link" href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">Download for Linux on GitHub Releases ↗</a></p>
+</section>
+<section class="section-block" id="windows">
+<h2 class="section-title">⊞ WINDOWS</h2>
+<p class="section-lead">A Windows release is in the works. Until then there are two ways, both untested so far.</p>
+<h3 class="dl-sub">A. With WSL (simplest)</h3>
+<p>Install WSL with Ubuntu (in PowerShell as administrator: <code>wsl --install</code>), open the Ubuntu terminal and follow the <a href="#linux">Linux steps</a> above.</p>
+<h3 class="dl-sub">B. With QEMU for Windows</h3>
+<p>Install QEMU from <a href="https://www.qemu.org/download/#windows" target="_blank" rel="noreferrer">qemu.org/download</a> (it includes <code>qemu-system-ppc64</code>). Then, in a Command Prompt in the folder where you downloaded the archive:</p>
+<pre class="code-panel">certutil -hashfile open400i-0.6.0.tar.gz SHA256
+tar xzf open400i-0.6.0.tar.gz
+cd open400i-0.6.0
+"C:\Program Files\qemu\qemu-system-ppc64.exe" -M pseries -cpu power8 -m 512M -nographic -nic user,model=spapr-vlan,hostfwd=tcp:127.0.0.1:2323-:23,hostfwd=tcp:127.0.0.1:5250-:5250 -drive file=open400i-disk.img,if=scsi,format=raw -kernel open400i.elf</pre>
+<p>This is the command that <code>run.sh</code> holds. Change the path if QEMU is installed elsewhere. <code>tar</code> is built into Windows 10 and 11.</p>
+<p><a class="panel-link" href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">Windows release on GitHub Releases (coming) ↗</a></p>
+</section>
+<section class="section-block" id="macos">
+<h2 class="section-title">⌘ MACOS</h2>
+<p class="section-lead">Intel and Apple Silicon. A macOS release is in the works; until then the steps below use the same archive and have not been tested yet.</p>
+<pre class="code-panel"><span class="c"># 1. QEMU from Homebrew (https://brew.sh)</span>
+$ brew install qemu
+<span class="c"># 2. download open400i-0.6.0.tar.gz from GitHub Releases, then:</span>
+$ shasum -a 256 open400i-0.6.0.tar.gz  <span class="c"># compare with the release page</span>
+$ tar xzf open400i-0.6.0.tar.gz
+$ cd open400i-0.6.0
+$ shasum -a 256 -c SHA256SUMS
+<span class="c"># 3. start it</span>
+$ ./run.sh</pre>
+<p><a class="panel-link" href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">macOS release on GitHub Releases (coming) ↗</a></p>
+</section>
+<section class="section-block" id="after">
+<h2 class="section-title">▸ AFTER IT STARTS</h2>
+<ul class="dl-list">
+<li>The firmware and the kernel's checks take 20 to 40 seconds, then the sign-on prompt appears.</li>
+<li>Sign on as <code>STUDENT</code>, <code>GUEST</code> or <code>SECADM</code> and choose a password the first time.</li>
+<li>For the full-screen green screen, connect a 5250 emulator (tn5250, tn5250j) to <code>127.0.0.1:5250</code>.</li>
+<li>Leave QEMU with <b>Ctrl-A</b>, then <b>X</b>. Your work stays in <code>open400i-disk.img</code>.</li>
+<li>Next: the <a href="manual/first-session.html">first-session tutorial</a> in the user manual.</li>
+</ul>
+</section>
+</main>
+<footer class="site-footer"><span>Open400i — an independent, open-source AS/400-inspired learning operating system.</span><a class="coffee-link donate-link" href="docs/about.html#support">♥ Support this project and donate</a><span>POWER8 <b>|</b> PPC64 big-endian <b>|</b> QEMU <b>|</b> <a href="docs/about.html#license">MIT License</a></span></footer>
+<p class="legal-note">Open400i is an independent community project. It is not affiliated with, endorsed by or sponsored by IBM, contains no IBM code, and is not compatible with IBM i. AS/400 and IBM i are trademarks of IBM, named here only to describe the project's inspiration. Open400i is released under the MIT License; third-party components it builds, such as GnuCOBOL and GMP, keep their own licenses.</p>
+</body></html>

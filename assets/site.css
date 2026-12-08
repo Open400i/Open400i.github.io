@@ -257,3 +257,11 @@ code{color:var(--green)}
 .cmd-index a{font-size:12px}
 @media (max-width:760px){.cmd dl{grid-template-columns:1fr}.cmd dt{margin-top:4px}.book-pager a{width:100%;text-align:left!important;margin:0}}
 @media (max-width:900px){.home-side{margin-bottom:14px;gap:12px}.home-side .side-box{margin-bottom:0}}
+
+/* ---------- download page ---------- */
+.dl-main{max-width:1100px;margin:0 auto;padding:10px 22px 30px}
+.dl-title{color:var(--yellow);font-size:clamp(26px,3.2vw,42px);margin:6px 0 12px;text-shadow:0 0 10px #ffe50035}
+.dl-sub{color:var(--yellow);font-size:17px;margin:16px 0 4px}
+.dl-main .code-panel{max-width:100%}
+.dl-list{padding-left:20px}.dl-list li{margin:5px 0}
+.dl-main a:not(.neon-button):not(.panel-link){color:var(--cyan)}

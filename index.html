@@ -21,7 +21,7 @@
   <div class="nav-links" id="nav-links">
     <a class="active" href="index.html">HOME</a><a href="#features">FEATURES</a><a href="#screens">SCREENS</a>
     <a href="docs/languages.html">LANGUAGES</a><a href="docs/index.html">DOCS</a><a href="manual/index.html">USER MANUAL</a>
-    <a href="docs/getting-started.html">GET STARTED</a><a href="docs/roadmap.html">ROADMAP</a><a href="docs/about.html">ABOUT</a>
+    <a href="docs/getting-started.html">GET STARTED</a><a href="download.html">DOWNLOAD</a><a href="docs/roadmap.html">ROADMAP</a><a href="docs/about.html">ABOUT</a>
     <a href="https://github.com/MikeWylde/Open400i" target="_blank" rel="noreferrer">◉ GITHUB ↗</a>
   </div>
 </nav>
@@ -85,7 +85,7 @@ F3=Exit   F12=Cancel   Enter=Run</pre>
       <article><b class="feature-icon">&lt;/&gt;</b><h3>C · COBOL · RPG</h3><p>Compile and run programs inside Open400i, with keyed file I/O and embedded SQL</p></article>
       <article><b class="feature-icon">✉</b><h3>MESSAGES</h3><p>Message queues, inquiry replies, message-waiting light</p></article>
       <article><b class="feature-icon">⚿</b><h3>SECURITY</h3><p>Profiles, object authority, authorization lists, audit log</p></article>
-      <article><b class="feature-icon">⚙</b><h3>QEMU PSERIES</h3><p>POWER8, PPC64 big-endian, virtual disk and LAN</p></article>
+      <article><b class="feature-icon">⚙</b><h3>QEMU PSERIES</h3><p>POWER8, PPC64 big-endian, virtual disk and LAN. Runs on Linux, macOS and Windows hosts</p></article>
     </section>
 
     <section class="section-block" id="screens">
@@ -124,9 +124,33 @@ DSPLY  3 items worth 206.98</pre></article>
       <a class="panel-link" href="docs/languages.html">Languages guide →</a> <a class="panel-link" href="manual/sql.html">Embedded SQL tutorial →</a>
     </section>
 
+    <section class="section-block" id="run-release">
+      <h2 class="section-title">⇩ RUN A DOWNLOADED RELEASE</h2>
+      <p class="section-lead">Get <code>open400i-0.6.0.tar.gz</code> from <a href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">GitHub Releases</a>, install QEMU, unpack and start. Windows and macOS releases are in the works; the steps for them are not tested yet.</p>
+      <div class="compile-grid">
+        <article class="compile-card"><h3>LINUX · DEBIAN / UBUNTU</h3><p>Tested.</p>
+<pre class="code-panel">$ sudo apt install qemu-system-ppc
+$ tar xzf open400i-0.6.0.tar.gz
+$ cd open400i-0.6.0
+$ ./run.sh</pre></article>
+        <article class="compile-card"><h3>WINDOWS</h3><p>Easiest: WSL with Ubuntu (<code>wsl --install</code>), then the Linux steps. Or QEMU for Windows and the command on the download page.</p>
+<pre class="code-panel">&gt; wsl --install
+<span class="c"># in the Ubuntu terminal:</span>
+$ sudo apt install qemu-system-ppc
+$ tar xzf open400i-0.6.0.tar.gz
+$ cd open400i-0.6.0 &amp;&amp; ./run.sh</pre></article>
+        <article class="compile-card"><h3>MACOS</h3><p>Intel or Apple Silicon, QEMU from Homebrew.</p>
+<pre class="code-panel">$ brew install qemu
+$ tar xzf open400i-0.6.0.tar.gz
+$ cd open400i-0.6.0
+$ ./run.sh</pre></article>
+      </div>
+      <a class="panel-link" href="download.html">Download page with full steps →</a>
+    </section>
+
     <section class="bottom-panels">
       <article class="dashboard-panel">
-        <h2>ϟ QUICK START</h2><p>Build and boot Open400i on Ubuntu with QEMU.</p>
+        <h2>ϟ QUICK START</h2><p>Build and boot Open400i on Ubuntu with QEMU. Runs on Linux, and through QEMU on macOS (<code>brew install qemu</code>) and Windows (WSL); see the <a href="docs/getting-started.html#host">host notes</a>. Windows and macOS releases are in the works and will be on <a href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">GitHub Releases</a>.</p>
 <pre class="code-panel"><span class="c"># get the source, cross compiler + QEMU</span>
 $ git clone https://github.com/MikeWylde/Open400i.git
 $ cd Open400i
