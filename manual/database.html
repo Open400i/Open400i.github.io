@@ -15,7 +15,7 @@
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 7</p><h1>Record files and SQL</h1>
 <p class="lead">Fixed-length record files with fields and keys, the SQL subset over them, and data queues, with a tutorial.</p>
-<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#tutorial-a-small-shop-database">Tutorial: a small shop database</a><a href="#record-files">Record files</a><a href="#keys-and-logical-files">Keys and logical files</a><a href="#sql">SQL</a><a href="#sql-statement-summary">SQL statement summary</a><a href="#data-queues">Data queues</a></nav><h2 id="tutorial-a-small-shop-database">Tutorial: a small shop database</h2>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#tutorial-a-small-shop-database">Tutorial: a small shop database</a><a href="#record-files">Record files</a><a href="#keys-and-logical-files">Keys and logical files</a><a href="#sql">SQL</a><a href="#sql-statement-summary">SQL statement summary</a><a href="#data-queues">Data queues</a><a href="#work-with-data-queues">Work with data queues</a></nav><h2 id="tutorial-a-small-shop-database">Tutorial: a small shop database</h2>
 <p>Build a small product table, query it, change it, and back it up. Sign on as <code>STUDENT</code>.</p>
 <p><strong>1. Create a library and a table.</strong></p>
 <pre><code class="language-text">Open400i&gt; CRTLIB SHOP
@@ -268,7 +268,33 @@ entry whose key compares as asked (<code>*EQ</code> by default; also <code>*NE *
 *LE</code>), and "No entry with a matching key." is a failure <code>MONMSG</code> can catch.
 A receive without <code>KEY</code> still takes the oldest entry. Programs use
 <code>open400i_dtaq_receive_key()</code> (<code>apps/mi/dtaq_keyed.c</code>). Unlike IBM i keyed
-data queues, the key is part of the entry rather than a separate value.</p>
+data queues, the key is part of the entry rather than a separate value.</p><h2 id="work-with-data-queues">Work with data queues</h2>
+<p><code>WRKDTAQ [library]</code> lists the data queues you can read, in one library or all, with their number of entries, maximum entry length and key length (<code>-</code> for a queue without a key):</p>
+<pre><code class="language-text">Open400i&gt; WRKDTAQ DEMO
+</code></pre>
+<p>On a 5250 session the same list is the <strong>Work with Data Queues</strong> screen (Libraries and objects menu, option 8). Type an option next to one or more queues and press Enter:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>Delete the queue (<code>DLTOBJ</code>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Display its entries (<code>DSPDTAQ</code>)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Clear it (<code>CLRDTAQ</code>)</td>
+</tr>
+</tbody>
+</table></div>
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="security.html">← 6. Profiles and security</a><a class="next" href="messages.html">8. Messages and display files →</a></nav>
 </main>
 </div>

@@ -49,7 +49,7 @@ Open400i&gt; help wrkfile
 </tr>
 </tbody>
 </table></div>
-<p>A word that is neither a command nor a topic gets <code>No help for that.</code> and a pointer to <code>HELP</code>, <code>HELP name</code> and the three topics. On the menus, option 7 runs <code>HELP</code>, and option 10 (Programs and languages) has the compile commands and <code>HELP LANGUAGES</code>.</p><h2 id="trying-the-compilers-the-languages-disk">Trying the compilers: the languages disk</h2>
+<p>A word that is neither a command nor a topic gets <code>No help for that.</code> and a pointer to <code>HELP</code>, <code>HELP name</code> and the three topics. On the menus, type a command name and press <strong>F4</strong> for a fill-in screen with a field per parameter (<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/menus.html#prompting-a-command-with-f4">chapter 4</a>). Option 7 runs <code>HELP</code>, and option 10 (Programs and languages) has the compile commands and <code>HELP LANGUAGES</code>.</p><h2 id="trying-the-compilers-the-languages-disk">Trying the compilers: the languages disk</h2>
 <p>The disk that <code>make run</code> boots has no compilers. To write programs in C, COBOL, RPG or embedded SQL, build the compilers once in the source tree and boot the <strong>languages disk</strong>:</p>
 <pre><code class="language-bash">make cobol rpg sql        # one time; cobol downloads GnuCOBOL 3.2 and GMP 6.3.0
 make run-languages

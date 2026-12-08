@@ -30,7 +30,7 @@
 <pre><code>SQL CREATE TABLE SHOP/ITEMS (ID INT PRIMARY KEY, NAME CHAR(12), PRICE DECIMAL(7), ADDED DATE)
 SQL INSERT INTO SHOP/ITEMS VALUES (1, 'apple', 120, '2026-12-01')
 SQL SELECT NAME, PRICE FROM SHOP/ITEMS WHERE PRICE &gt; 100 ORDER BY PRICE DESC</code></pre>
-<p>Data queues (FIFO and keyed) and save files (<code>SAVLIB</code>, <code>RSTLIB</code>) work on the same store.</p>
+<p>Data queues (FIFO and keyed; <code>WRKDTAQ</code> lists them, menu 1, option 8) and save files (<code>SAVLIB</code>, <code>RSTLIB</code>) work on the same store.</p>
 <h2 id="network">Networking</h2>
 <p>A driver for the pseries virtual LAN and a small IPv4 stack: ARP, ICMP echo, UDP echo, and one TCP connection at a time for the remote console (port 23) or a 5250 session (port 5250). <code>NETSTAT</code> and <code>PING</code> show it working.</p>
 <h2 id="rpg">Languages</h2>
