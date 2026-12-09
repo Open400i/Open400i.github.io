@@ -17,7 +17,8 @@
 <p class="lead">All three compilers run inside Open400i. Keep source in a stream file, compile it with a <code>CRTBND…</code> command and run the program with <code>CALL</code>. COBOL and RPG read and write record files in key order and can hold embedded SQL.</p>
 <h2 id="try">Try them: the languages disk</h2>
 <p>The disk that <code>make run</code> boots has no compilers. Build them once and boot the languages disk:</p>
-<pre><code>make cobol rpg sql        # one time; cobol downloads GnuCOBOL 3.2 and GMP 6.3.0
+<pre><code>sudo apt install m4       # GMP's build needs it
+make cobol rpg sql        # one time; cobol downloads GnuCOBOL 3.2 and GMP 6.3.0
 make run-languages</code></pre>
 <p>It holds occ, cobc with libcob, rpgc, the SQL precompiler and the examples as stream files. Sign on and type <code>DSPSTMF try.txt</code> for the commands to try. Your work stays on that disk between starts; <code>make languages-disk</code> makes it again from scratch. Full tutorials are in the <a href="../manual/cobol.html">user manual</a>.</p>
 <p>On a 5250 session, main menu option 10, <b>Programs and languages</b>, has it all on one menu: Work with stream files, Call a program, a fill-in prompt for each compile command (for example <code>CRTBNDRPG PGM() SRCSTMF()</code>: type the names between the parentheses), Edit a stream file, and <code>HELP LANGUAGES</code>, which sums up the compilers on the console. On its Work with Stream Files list, type 7 next to a source to compile it (the command is picked by extension, and the SQL one when the source holds <code>EXEC SQL</code>; <code>hello.rpgle</code> becomes program <code>HELLO</code>) and 9 next to a <code>NAME.PGM</code> to run it.</p>

@@ -26,10 +26,10 @@
 cd Open400i</code></pre>
 <h2>Install the toolchain</h2>
 <pre><code>sudo apt update
-sudo apt install build-essential make git \
+sudo apt install build-essential make git m4 \
   gcc-powerpc64-linux-gnu binutils-powerpc64-linux-gnu \
   qemu-system-ppc</code></pre>
-<p>Package names can vary between Ubuntu releases. QEMU must provide <code>qemu-system-ppc64</code>.</p>
+<p>Package names can vary between Ubuntu releases. QEMU must provide <code>qemu-system-ppc64</code>. <code>m4</code> is needed by <code>make cobol</code>: GMP's configure stops with <code>No usable m4</code> without it, and a clean Ubuntu does not have it.</p>
 <h2>Build and boot</h2>
 <pre><code>make check-toolchain
 make
