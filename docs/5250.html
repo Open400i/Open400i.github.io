@@ -11,7 +11,7 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 04</span><a href="../download.html">Download</a><a href="../index.html">← Home</a></div></header>
 <div class="docs-layout">
-<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><b class="side-group">HANDBOOK</b><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a class="selected" aria-current="page" href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a href="about.html">About</a><b class="side-group">USER MANUAL</b><a href="../manual/index.html">Open the user manual →</a></nav></details>
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><b class="side-group">HANDBOOK</b><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a class="selected" aria-current="page" href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a href="releases.html">Release notes</a><a href="reference.html">Reference</a><a href="about.html">About</a><b class="side-group">USER MANUAL</b><a href="../manual/index.html">Open the user manual →</a></nav></details>
 <main class="doc-content" id="main">
 <p class="kicker">04 / TERMINAL</p><h1>5250 green screen</h1>
 <p class="lead">Open400i has its own Telnet 5250 server. Connect a 5250 emulator and you get a full-screen sign-on with the colour OPEN400i logo, numbered menus, work-with lists and message screens.</p>
@@ -33,6 +33,10 @@ tn5250 127.0.0.1:5250</code></pre>
 <p>A sub-menu entry runs a command, puts a command on the command line for you to finish, or opens a work-with screen. Anything typed on the <code>===&gt;</code> line runs as a command. F3 leaves the menus, F12 goes back one level, and <code>MENU</code> (or <code>GO MAIN</code>) brings them back, also on the serial console.</p>
 <h2 id="f1">F1 help</h2>
 <p>Menus and work-with lists start their bottom line with <code>F1=Help</code>. F1 on an empty menu command line explains each option; a command name and F1 shows that command's help; an option number and F1 shows help for that option (or the menu it opens). On a work-with list, F1 shows the command each option runs, for example <code>4  runs DLTLIB name</code>. See the <a href="../manual/menus.html#help-with-f1">user manual</a>.</p>
+<h2 id="f9">F9 retrieve</h2>
+<p>F9 on a menu's command line brings back the commands you ran there, newest first (the last 10), to run again or change.</p>
+<h2 id="spool">Spooled output and printing</h2>
+<p>Add <code>OUTPUT(*PRINT)</code> to a DSP or WRK command, HELP, SQL or CALL, and the output becomes a spooled file. <code>WRKSPLF</code> (Jobs menu, option 7) lists them with 4=Delete, 5=Display, 6=Print; <code>PRTSPLF n</code> prints one and <code>STRPRTWTR</code> prints each new one. The printer is a QEMU virtual terminal written to <code>printer.txt</code>. See the <a href="../manual/messages.html#spooled-output-and-printing">user manual</a>.</p>
 <h2 id="f4">F4 prompting</h2>
 <p>Type a command name on a menu's <code>===&gt;</code> line and press F4: a prompt screen opens with one labelled field per parameter, and Enter runs the command it builds, for example <code>CRTPF SHOP/CUST FIELDS(ID:A5 NAME:A12) KEYFLD(ID)</code>. F12 cancels. Prompts exist for <code>CRTLIB</code>, <code>CRTPF</code>, <code>CRTLF</code>, <code>CRTDTAQ</code>, <code>SNDMSG</code>, <code>CALL</code>, <code>SBMJOB</code>, <code>CRTBNDC</code>, <code>CRTBNDCBL</code>, <code>CRTBNDRPG</code>, <code>CRTSQLCBL</code>, <code>CRTSQLRPG</code>, <code>DSPPFM</code>, <code>DSPFFD</code> and <code>SQL</code>; other names get a hint. See the <a href="../manual/menus.html#prompting-a-command-with-f4">user manual</a> for every field.</p>
 <h2>Work-with screens</h2>
@@ -46,5 +50,5 @@ tn5250 127.0.0.1:5250</code></pre>
 <p><a class="text-link" href="languages.html">Next: C, COBOL &amp; RPG →</a></p>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.6.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

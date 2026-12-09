@@ -11,10 +11,10 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 08</span><a href="../download.html">Download</a><a href="../index.html">← Home</a></div></header>
 <div class="docs-layout">
-<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><b class="side-group">HANDBOOK</b><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a class="selected" aria-current="page" href="roadmap.html">Roadmap</a><a href="reference.html">Reference</a><a href="about.html">About</a><b class="side-group">USER MANUAL</b><a href="../manual/index.html">Open the user manual →</a></nav></details>
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><b class="side-group">HANDBOOK</b><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a class="selected" aria-current="page" href="roadmap.html">Roadmap</a><a href="releases.html">Release notes</a><a href="reference.html">Reference</a><a href="about.html">About</a><b class="side-group">USER MANUAL</b><a href="../manual/index.html">Open the user manual →</a></nav></details>
 <main class="doc-content" id="main">
 <p class="kicker">08 / DIRECTION</p><h1>Roadmap</h1>
-<p class="lead">The plan's milestones and where each one stands in the 0.6.0 tree. A plan, not a promise of dates.</p>
+<p class="lead">The plan's milestones and where each one stands in the 0.8.0 tree. A plan, not a promise of dates.</p>
 <ol class="roadmap-list" start="0">
 <li><b>M0 Boot contract</b><span class="tag done">DONE</span><p>Reproducible cross-build and a checked boot on QEMU pseries.</p></li>
 <li><b>M1 Kernel services</b><span class="tag part">FIRST PART</span><p>Page allocator, heap, timer, exception handlers, queued disk I/O. Still missing: a general virtual-memory manager and interrupt-driven I/O.</p></li>
@@ -22,19 +22,18 @@
 <li><b>M3 Object store</b><span class="tag done">DONE</span><p>Crash-safe named objects, owners and authority. Single-level storage is not implemented.</p></li>
 <li><b>M4 Jobs, users and commands</b><span class="tag done">DONE</span><p>Profiles, command shell, scripts, job queues and logs, messages, audit log.</p></li>
 <li><b>M5 Database and networking</b><span class="tag part">FIRST PART</span><p>Record files with keys and logical files, an SQL subset, data queues, save files, the LAN driver and IPv4. Still missing: NULL, joins, grouping, journals, DHCP/DNS, more than one connection, encryption.</p></li>
-<li><b>M6 5250 and languages</b><span class="tag done">DONE</span><p>5250 sessions with sign-on, menus, work-with and message screens; C, COBOL and RPG compilers inside Open400i, with native keyed file access and embedded SQL for COBOL and RPG.</p></li>
-<li><b>M7 Hardening and release</b><span class="tag part">FIRST PART</span><p>Architecture and format documents, supported settings, a reproducible 0.6.0 archive, upgrade notes and a security review. Still open: parser fuzzing and the plain-text network services.</p></li>
+<li><b>M6 5250 and languages</b><span class="tag done">DONE</span><p>5250 sessions with sign-on, menus, work-with and message screens, F1 help, F4 prompts and F9 retrieve; C, COBOL and RPG compilers inside Open400i, with native keyed file access, embedded SQL and program screens (RPG EXFMT, COBOL O4SCREEN).</p></li>
+<li><b>M7 Hardening and release</b><span class="tag part">FIRST PART</span><p>Architecture and format documents, supported settings, a reproducible 0.8.0 archive, upgrade notes and a security review. Still open: parser fuzzing and the plain-text network services.</p></li>
 </ol>
 <h2>Next up</h2>
 <ul>
-<li>RPG: fixed form, the RPG cycle, TIME and TIMESTAMP types, display and printer files <span class="tag next">NEXT</span></li>
-<li>COBOL: the screen section <span class="tag next">NEXT</span></li>
-<li>More of the 5250 data stream: prompting and help</li>
+<li>RPG: fixed form, the RPG cycle, TIME and TIMESTAMP types, record formats, subfiles and printer files <span class="tag next">NEXT</span></li>
+<li>COBOL: the SCREEN SECTION <span class="tag next">NEXT</span></li>
 <li>Concurrent jobs and a virtual-memory manager</li>
 </ul>
 <div class="callout">Open400i is a learning system and is not safe for real data. The repository's <code>docs/plan.md</code> has the full, current plan.</div>
-<p><a class="text-link" href="reference.html">Next: Reference →</a></p>
+<p><a class="text-link" href="releases.html">Next: Release notes →</a></p>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.6.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

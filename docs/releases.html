@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#03040c">
+<title>Release notes — Open400i</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="doc-head"><a class="brand" href="../index.html" aria-label="Open400i home"><img src="../assets/open400i-logo-640.jpg" width="640" height="213" alt="Open400i"></a><div class="doc-head-links"><span>DOCUMENTATION / 09</span><a href="../download.html">Download</a><a href="../index.html">← Home</a></div></header>
+<div class="docs-layout">
+<details class="sidebar" open><summary>DOCUMENTATION</summary><nav aria-label="Documentation"><b class="side-group">HANDBOOK</b><a href="index.html">Overview</a><a href="getting-started.html">Getting started</a><a href="build.html">Build the project</a><a href="qemu.html">Run in QEMU</a><a href="5250.html">5250 green screen</a><a href="languages.html">C, COBOL &amp; RPG</a><a href="architecture.html">System architecture</a><a href="concepts.html">Core concepts</a><a href="roadmap.html">Roadmap</a><a class="selected" aria-current="page" href="releases.html">Release notes</a><a href="reference.html">Reference</a><a href="about.html">About</a><b class="side-group">USER MANUAL</b><a href="../manual/index.html">Open the user manual →</a></nav></details>
+<main class="doc-content" id="main">
+<p class="kicker">09 / RELEASES</p><h1>Release notes</h1>
+<p class="lead">What changed in each version. Archives are published on <a href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">GitHub Releases</a> (see <a href="../download.html">Download</a>).</p>
+<h2 id="v0-8-0">0.8.0</h2>
+<p>COBOL and RPG reach their planned scope: native record files, embedded SQL and screens, plus spooled output, printing and friendlier 5250 menus.</p>
+<h3>Programs and languages</h3>
+<ul>
+<li><b>Program screens.</b> Programs show the same display files that scripts show with <code>SNDRCVF</code>: the program fills the fields, the operator edits them, and the values and the ending key come back.</li>
+<li><b>RPG EXFMT.</b> <code>DCL-F name WORKSTN EXTFILE('LIB/NAME')</code> declares one variable per display-file field; <code>EXFMT name;</code> shows the screen and reads it back, with <code>*IN03</code>/<code>*IN12</code> for F3 and F12 (<a href="../manual/rpg.html">RPG chapter</a>).</li>
+<li><b>COBOL screens.</b> <code>CALL "O4SCREEN" USING BY CONTENT "LIB/NAME" BY CONTENT "FIELD" BY REFERENCE item ... BY REFERENCE key</code> does the same from COBOL; the key is 0 Enter, 3 F3, 12 F12 (<a href="../manual/cobol.html#screens">COBOL chapter</a>).</li>
+<li>Native keyed file access for COBOL (INDEXED, RELATIVE, SEQUENTIAL) and RPG (READE, CHAIN, SETLL and the rest), logical files, and embedded SQL with <code>CRTSQLCBL</code> and <code>CRTSQLRPG</code>.</li>
+<li><code>make run-languages</code> boots a disk with every compiler and the examples.</li>
+</ul>
+<h3>Spooled output and printing</h3>
+<ul>
+<li><code>OUTPUT(*PRINT)</code> after a DSP or WRK command, HELP, SQL or CALL writes the output to a spooled file.</li>
+<li><code>WRKSPLF</code>, <code>DSPSPLF</code>, <code>DLTSPLF</code>, <code>CPYSPLF</code>; Jobs menu option 7 is Work with Spooled Files (4=Delete, 5=Display, 6=Print).</li>
+<li><code>PRTSPLF</code> prints one on a QEMU virtual printer (<code>printer.txt</code>); <code>STRPRTWTR</code>/<code>ENDPRTWTR</code> print new ones automatically.</li>
+</ul>
+<h3>5250 menus and screens</h3>
+<ul>
+<li><b>F9=Retrieve</b> brings back the last 10 commands run from a menu's command line.</li>
+<li><b>F1=Help</b> explains menus, commands, options and work-with lists; <b>F4=Prompt</b> fills in 15 commands field by field.</li>
+<li>Main menu option 10, Programs and languages; Work with Stream Files (7=Compile, 9=Call), Database Files (<code>WRKFILE</code>) and Data Queues (<code>WRKDTAQ</code>).</li>
+<li><code>HELP name</code> for one command, <code>HELP LANGUAGES</code>.</li>
+</ul>
+<p>Full details are in the <a href="../manual/index.html">user manual</a>.</p>
+<h2 id="v0-6-0">0.6.0</h2>
+<p>The first release with the M5 database and networking work and the M6 5250 sessions: object store, profiles and authority, command scripts and jobs, record files and SQL, data queues and save files, the LAN and remote console, 5250 sign-on, menus and work-with screens, and the C, COBOL and RPG compilers running inside the system.</p>
+<p><a class="text-link" href="reference.html">Next: Reference →</a></p>
+</main>
+</div>
+<footer class="doc-footer"><span>Open400i 0.8.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+</body></html>

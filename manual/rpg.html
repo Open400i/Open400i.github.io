@@ -323,6 +323,7 @@ library, the messages and the examples are original work.</p>
 <pre><code class="language-bash">make rpg              # build/rpg/out: RPGC.PGM, rpg/librpg.a, rpg/include/rpgrt.h, rpg/rpg.lst
 make check-rpg-model  # host: rpgc + gcc, outputs compared (no QEMU)
 make check-rpg        # QEMU: CRTBNDRPG and CALL of every example inside Open400i
+make check-rpg-screen # QEMU: ordscr.rpgle's order-entry screen over 5250
 </code></pre>
 <p><code>make check-rpg</code> seeds a disk with occ, rpgc and the library, creates the
 record files DEMO/STOCK, SHOP/ORDERS and SHOP/NOTES with CRTPF and the
@@ -359,6 +360,17 @@ does not matter outside quotes, and an optional <code>**FREE</code> line comes f
   list while compiling (the RECORD_DESCRIBE system call) and declares one
   variable per field: <code>An</code> fields become <code>CHAR(n)</code>, <code>Sn</code> fields <code>ZONED(n:0)</code>,
   <code>L</code>, <code>T</code> and <code>Z</code> fields <code>CHAR(10)</code>, <code>CHAR(8)</code> and <code>CHAR(19)</code>.</li>
+<li><code>DCL-F name WORKSTN EXTFILE('LIB/NAME');</code> names a display file, the
+  screen objects that scripts show with <code>SNDRCVF</code> (see the main README,
+  "Screens (display files)"). rpgc reads it while compiling and declares one
+  variable per <code>IN</code> or <code>OUT</code> field: <code>An</code> becomes <code>CHAR(n)</code>, <code>Sn</code> a whole
+  number of n digits. <code>EXFMT name;</code> shows the screen with the variables'
+  values, waits for the operator and puts what was typed back into them;
+  <code>*IN03</code> or <code>*IN12</code> is on when F3 or F12 ended it. There are no record
+  formats, indicators on fields or subfiles. examples/ordscr.rpgle is an
+  order-entry screen; on the host (check-rpg-model) EXFMT prints the values
+  and reads <code>NAME=value</code> lines until <code>ENTER</code>, <code>F3</code> or <code>F12</code>, and the display
+  file is examples/LIB.NAME.dspf.</li>
 <li><code>DCL-PI *N; parameters; END-PI;</code> outside a procedure: the program's
   parameters from <code>CALL name PARM(...)</code> (at most 4, character or number).</li>
 <li><code>DCL-PROC name; DCL-PI *N [return type]; parameters; END-PI; ...
@@ -498,7 +510,8 @@ list is a partial key (examples/orders.rpgle).</p>
 <p>The RPG cycle (a program runs its main part once; <code>*INLR</code> is accepted and
 ignored), fixed-form specifications, pointers, edit code <code>Y</code>, <code>TIME</code> and
 <code>TIMESTAMP</code> as types of their own, calling procedures in other programs
-(<code>EXTPROC</code>), and display and printer files.</p>
+(<code>EXTPROC</code>), printer files, and display files beyond one screen per
+<code>EXFMT</code> (no record formats, subfiles or field indicators).</p>
 <h2 id="how-it-works">How it works</h2>
 <p><code>rpgc</code> keeps the whole source as tokens, builds a tree of declarations and
 statements, and then writes C, checking names and types as it goes. A
@@ -534,5 +547,5 @@ from <code>$RPG_HOST_PROGRAMS</code>, which writes its parameters back to a file
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="cobol.html">← 13. COBOL programming</a><a class="next" href="sql.html">15. Embedded SQL in COBOL and RPG →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

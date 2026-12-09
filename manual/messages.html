@@ -14,8 +14,8 @@
 <details class="sidebar" open><summary>USER MANUAL · CHAPTERS</summary><nav aria-label="User manual"><b class="side-group">PART I · GETTING STARTED</b><a href="index.html">Contents</a><a href="introduction.html">1. Introduction</a><a href="starting.html">2. Starting and signing on</a><a href="first-session.html">3. Tutorial: your first session</a><b class="side-group">PART II · USING OPEN400i</b><a href="menus.html">4. Menus and screens</a><a href="objects.html">5. Objects and libraries</a><a href="security.html">6. Profiles and security</a><a href="database.html">7. Record files and SQL</a><a class="selected" aria-current="page" href="messages.html">8. Messages and display files</a><a href="jobs.html">9. Jobs and command scripts</a><a href="network.html">10. Network and remote console</a><a href="stream-files.html">11. Stream files and the editor</a><b class="side-group">PART III · PROGRAMMING</b><a href="c.html">12. C programming</a><a href="cobol.html">13. COBOL programming</a><a href="rpg.html">14. RPG programming</a><a href="sql.html">15. Embedded SQL in COBOL and RPG</a><b class="side-group">PART IV · REFERENCE</b><a href="commands.html">16. Command reference</a><a href="message-ids.html">17. Message IDs</a><a href="troubleshooting.html">18. Troubleshooting</a><a href="glossary.html">19. Glossary</a></nav></details>
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 8</p><h1>Messages and display files</h1>
-<p class="lead">Message queues between profiles and jobs, inquiry messages, and full-screen forms for your own scripts.</p>
-<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#messages">Messages</a><a href="#display-files">Display files</a></nav><h2 id="messages">Messages</h2>
+<p class="lead">Message queues between profiles and jobs, inquiry messages, full-screen forms for scripts and programs, and spooled output and printing.</p>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#messages">Messages</a><a href="#display-files">Display files</a><a href="#display-files-in-programs">Display files in programs</a><a href="#spooled-output-and-printing">Spooled output and printing</a></nav><h2 id="messages">Messages</h2>
 <p>Each profile has a message queue:</p>
 <ul>
 <li><code>SNDMSG TOUSR(profile) text</code> sends a message (up to 79 characters);
@@ -97,9 +97,52 @@ and read again. F3 or F12 ends the screen at once; <code>&amp;K</code> receives 
 <p>Unlike IBM i there is no DDS and no record formats, indicators or colours;
 the list cannot take input or selection options and shows each record as
 stored, cut to 80 columns; and only the console that runs <code>RUNJOB</code> shows
-screens (<code>make check-screens</code>).</p>
+screens (<code>make check-screens</code>).</p><h2 id="display-files-in-programs">Display files in programs</h2>
+<p>The same display files can be shown by programs: RPG with <code>DCL-F name WORKSTN EXTFILE('LIB/NAME')</code> and <code>EXFMT name;</code> (<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/rpg.html#the-language">chapter 14</a>), COBOL with <code>CALL "O4SCREEN"</code> (<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/cobol.html#screens">chapter 13</a>). The program fills the fields, the operator edits them, and what was typed comes back into the program's variables, with the key that ended the screen (Enter, F3 or F12).</p><h2 id="spooled-output-and-printing">Spooled output and printing</h2>
+<p>Add <code>OUTPUT(*PRINT)</code> to the end of a display command (<code>DSP...</code>), a work-with command (<code>WRK...</code>), <code>HELP</code>, <code>SQL</code> or <code>CALL</code>, and its output goes to a <strong>spooled file</strong> instead of the screen. For <code>CALL</code> that is what the program writes. Each spooled file is numbered per profile and begins with a line <code>Output of:</code> and the command.</p>
+<pre><code class="language-text">Open400i&gt; DSPPFM SHOP/ORDERS OUTPUT(*PRINT)
+Open400i&gt; WRKSPLF
+Open400i&gt; DSPSPLF 1
+Open400i&gt; PRTSPLF 1
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WRKSPLF</code></td>
+<td>Lists your spooled files and shows whether the printer is ready</td>
+</tr>
+<tr>
+<td><code>DSPSPLF n</code></td>
+<td>Shows spooled file n</td>
+</tr>
+<tr>
+<td><code>DLTSPLF n</code> or <code>DLTSPLF *ALL</code></td>
+<td>Deletes one, or all of yours</td>
+</tr>
+<tr>
+<td><code>CPYSPLF n TOSTMF(name)</code></td>
+<td>Copies one into a stream file</td>
+</tr>
+<tr>
+<td><code>PRTSPLF n</code></td>
+<td>Prints it: a heading line, the output, and a form feed so each starts a new page</td>
+</tr>
+<tr>
+<td><code>STRPRTWTR</code> / <code>ENDPRTWTR</code></td>
+<td>Print every new spooled file as soon as it is made / stop doing that</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The printer</strong> is a QEMU virtual terminal. <code>make run</code> writes it to <code>build/printer.txt</code>, and a release's <code>run.sh</code> to <code>printer.txt</code> in its folder. Without one, <code>PRTSPLF</code> says <code>No printer</code>.</p>
+<p>On a 5250 session, the Jobs menu's option 7, <strong>Work with spooled output</strong>, is the same list as <code>WRKSPLF</code>: 4=Delete, 5=Display, 6=Print.</p>
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="database.html">← 7. Record files and SQL</a><a class="next" href="jobs.html">9. Jobs and command scripts →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

@@ -13,7 +13,7 @@
 <header class="masthead">
   <div class="masthead-inner">
     <a class="logo-link" href="index.html" aria-label="Open400i home"><img src="assets/open400i-logo-1200.jpg" srcset="assets/open400i-logo-640.jpg 640w, assets/open400i-logo-1200.jpg 1200w" sizes="(max-width:760px) 92vw, 760px" width="1200" height="400" alt="Open400i logo"></a>
-    <div class="masthead-tag">AN OPEN-SOURCE <br>AS/400-INSPIRED <br>LEARNING <br>OPERATING SYSTEM<br><span class="release-badge">RELEASE 0.6.0</span></div>
+    <div class="masthead-tag">AN OPEN-SOURCE <br>AS/400-INSPIRED <br>LEARNING <br>OPERATING SYSTEM<br><span class="release-badge">RELEASE 0.8.0</span></div>
   </div>
 </header>
 <nav class="top-nav" aria-label="Main">
@@ -30,6 +30,7 @@
 <h1 class="dl-title">DOWNLOAD OPEN400i</h1>
 <p class="section-lead">Open400i is a QEMU guest: a release archive holds the kernel (<code>open400i.elf</code>), a fresh 256 MiB data disk, a <code>run.sh</code> start script, the README, the license and a <code>SHA256SUMS</code> file. Download it from the project's GitHub Releases page, install QEMU for your system, and start it.</p>
 <p><a class="neon-button pink" href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">⇩ GITHUB RELEASES ↗</a></p>
+<p>What is new in 0.8.0: spooled output and printing, F9=Retrieve, program screens for RPG and COBOL. See the <a href="docs/releases.html">release notes</a>.</p>
 <div class="callout"><b>Status:</b> Linux (Debian, Ubuntu) is tested. Ready-to-run releases for <b>Windows</b> and <b>macOS</b> are in the works and will be published on <a href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">GitHub Releases</a>; until then, the steps below for those systems use the same archive and have not been tested yet. If no archive is listed yet, build one from source with <code>make release</code> (<a href="docs/getting-started.html">Getting started</a>).</div>
 </section>
 <section class="section-block" id="linux">
@@ -38,10 +39,10 @@
 <pre class="code-panel"><span class="c"># 1. QEMU for PowerPC</span>
 $ sudo apt update
 $ sudo apt install qemu-system-ppc
-<span class="c"># 2. download open400i-0.6.0.tar.gz from GitHub Releases, then:</span>
-$ sha256sum open400i-0.6.0.tar.gz      <span class="c"># compare with the release page</span>
-$ tar xzf open400i-0.6.0.tar.gz
-$ cd open400i-0.6.0
+<span class="c"># 2. download open400i-0.8.0.tar.gz from GitHub Releases, then:</span>
+$ sha256sum open400i-0.8.0.tar.gz      <span class="c"># compare with the release page</span>
+$ tar xzf open400i-0.8.0.tar.gz
+$ cd open400i-0.8.0
 $ sha256sum -c SHA256SUMS
 <span class="c"># 3. start it</span>
 $ ./run.sh</pre>
@@ -54,9 +55,9 @@ $ ./run.sh</pre>
 <p>Install WSL with Ubuntu (in PowerShell as administrator: <code>wsl --install</code>), open the Ubuntu terminal and follow the <a href="#linux">Linux steps</a> above.</p>
 <h3 class="dl-sub">B. With QEMU for Windows</h3>
 <p>Install QEMU from <a href="https://www.qemu.org/download/#windows" target="_blank" rel="noreferrer">qemu.org/download</a> (it includes <code>qemu-system-ppc64</code>). Then, in a Command Prompt in the folder where you downloaded the archive:</p>
-<pre class="code-panel">certutil -hashfile open400i-0.6.0.tar.gz SHA256
-tar xzf open400i-0.6.0.tar.gz
-cd open400i-0.6.0
+<pre class="code-panel">certutil -hashfile open400i-0.8.0.tar.gz SHA256
+tar xzf open400i-0.8.0.tar.gz
+cd open400i-0.8.0
 "C:\Program Files\qemu\qemu-system-ppc64.exe" -M pseries -cpu power8 -m 512M -nographic -nic user,model=spapr-vlan,hostfwd=tcp:127.0.0.1:2323-:23,hostfwd=tcp:127.0.0.1:5250-:5250 -drive file=open400i-disk.img,if=scsi,format=raw -kernel open400i.elf</pre>
 <p>This is the command that <code>run.sh</code> holds. Change the path if QEMU is installed elsewhere. <code>tar</code> is built into Windows 10 and 11.</p>
 <p><a class="panel-link" href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">Windows release on GitHub Releases (coming) ↗</a></p>
@@ -66,10 +67,10 @@ cd open400i-0.6.0
 <p class="section-lead">Intel and Apple Silicon. A macOS release is in the works; until then the steps below use the same archive and have not been tested yet.</p>
 <pre class="code-panel"><span class="c"># 1. QEMU from Homebrew (https://brew.sh)</span>
 $ brew install qemu
-<span class="c"># 2. download open400i-0.6.0.tar.gz from GitHub Releases, then:</span>
-$ shasum -a 256 open400i-0.6.0.tar.gz  <span class="c"># compare with the release page</span>
-$ tar xzf open400i-0.6.0.tar.gz
-$ cd open400i-0.6.0
+<span class="c"># 2. download open400i-0.8.0.tar.gz from GitHub Releases, then:</span>
+$ shasum -a 256 open400i-0.8.0.tar.gz  <span class="c"># compare with the release page</span>
+$ tar xzf open400i-0.8.0.tar.gz
+$ cd open400i-0.8.0
 $ shasum -a 256 -c SHA256SUMS
 <span class="c"># 3. start it</span>
 $ ./run.sh</pre>

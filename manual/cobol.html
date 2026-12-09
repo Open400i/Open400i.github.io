@@ -378,7 +378,21 @@ Open400i&gt; CALL CUSTFILE
 </ul>
 <p>Embedded SQL (<code>EXEC SQL ... END-EXEC</code>, compiled with <code>CRTSQLCBL</code>) is
 described in <a href="sql.html">languages/sql</a>.</p>
-<p>Not yet: the screen section.</p>
+<h2 id="screens">Screens</h2>
+<p>A program shows an Open400i display file (the screen objects that scripts
+show with <code>SNDRCVF</code>; see the main README, "Screens (display files)") with</p>
+<pre><code class="language-cobol">CALL &quot;O4SCREEN&quot; USING BY CONTENT &quot;DEMO/ORDSCR&quot;
+     BY CONTENT &quot;ITEM&quot; BY REFERENCE WS-ITEM
+     BY CONTENT &quot;QTY&quot;  BY REFERENCE WS-QTY
+     BY REFERENCE WS-KEY
+</code></pre>
+<p>After the display file come pairs: a field's name in the display file and
+the item that holds its value. The values are shown, the operator edits the
+input fields, and what was typed comes back into the items. A last item
+without a name gets the key that ended the screen: 0 Enter, 3 F3, 12 F12.
+<code>RETURN-CODE</code> is 0, or -2 (no such display file), -13 (not authorized) or
+-22 (not valid). examples/ordscr.cob is an order-entry screen, checked over
+5250 by <code>make check-cobol-screen</code>. The SCREEN SECTION is not supported.</p>
 <h2 id="building-it">Building it</h2>
 <p>GnuCOBOL and GMP are not in this repository. <code>make cobol</code> runs
 <code>build_cobol.py</code>, which:</p>
@@ -431,6 +445,7 @@ an Open400i disk needs, as <code>NAME=PATH</code> lines for
 </table></div>
 <pre><code class="language-bash">make cobol            # build/cobol/out (needs the network the first time)
 make check-cobol      # CRTBNDCBL and CALL of the examples in QEMU
+make check-cobol-screen # ordscr.cob's order-entry screen over 5250
 </code></pre>
 <p>GnuCOBOL is free software under the GNU GPL (the compiler) and LGPL (libcob);
 GMP is under the LGPL or GPL. Open400i uses GMP unchanged. <code>build_cobol.py</code>
@@ -445,5 +460,5 @@ license) and are added to libcob.a.</p>
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="c.html">← 12. C programming</a><a class="next" href="rpg.html">14. RPG programming →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.6.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

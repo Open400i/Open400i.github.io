@@ -13,7 +13,7 @@
 <header class="masthead">
   <div class="masthead-inner">
     <a class="logo-link" href="index.html" aria-label="Open400i home"><img src="assets/open400i-logo-1200.jpg" srcset="assets/open400i-logo-640.jpg 640w, assets/open400i-logo-1200.jpg 1200w" sizes="(max-width:760px) 92vw, 760px" width="1200" height="400" alt="Open400i logo"></a>
-    <div class="masthead-tag">AN OPEN-SOURCE <br>AS/400-INSPIRED <br>LEARNING <br>OPERATING SYSTEM<br><span class="release-badge">RELEASE 0.6.0</span></div>
+    <div class="masthead-tag">AN OPEN-SOURCE <br>AS/400-INSPIRED <br>LEARNING <br>OPERATING SYSTEM<br><span class="release-badge">RELEASE 0.8.0</span></div>
   </div>
 </header>
 <nav class="top-nav" aria-label="Main">
@@ -126,23 +126,23 @@ DSPLY  3 items worth 206.98</pre></article>
 
     <section class="section-block" id="run-release">
       <h2 class="section-title">⇩ RUN A DOWNLOADED RELEASE</h2>
-      <p class="section-lead">Get <code>open400i-0.6.0.tar.gz</code> from <a href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">GitHub Releases</a>, install QEMU, unpack and start. Windows and macOS releases are in the works; the steps for them are not tested yet.</p>
+      <p class="section-lead">Get <code>open400i-0.8.0.tar.gz</code> from <a href="https://github.com/MikeWylde/Open400i/releases" target="_blank" rel="noreferrer">GitHub Releases</a>, install QEMU, unpack and start. Windows and macOS releases are in the works; the steps for them are not tested yet. What is new in 0.8.0: <a href="docs/releases.html">release notes</a>.</p>
       <div class="compile-grid">
         <article class="compile-card"><h3>LINUX · DEBIAN / UBUNTU</h3><p>Tested.</p>
 <pre class="code-panel">$ sudo apt install qemu-system-ppc
-$ tar xzf open400i-0.6.0.tar.gz
-$ cd open400i-0.6.0
+$ tar xzf open400i-0.8.0.tar.gz
+$ cd open400i-0.8.0
 $ ./run.sh</pre></article>
         <article class="compile-card"><h3>WINDOWS</h3><p>Easiest: WSL with Ubuntu (<code>wsl --install</code>), then the Linux steps. Or QEMU for Windows and the command on the download page.</p>
 <pre class="code-panel">&gt; wsl --install
 <span class="c"># in the Ubuntu terminal:</span>
 $ sudo apt install qemu-system-ppc
-$ tar xzf open400i-0.6.0.tar.gz
-$ cd open400i-0.6.0 &amp;&amp; ./run.sh</pre></article>
+$ tar xzf open400i-0.8.0.tar.gz
+$ cd open400i-0.8.0 &amp;&amp; ./run.sh</pre></article>
         <article class="compile-card"><h3>MACOS</h3><p>Intel or Apple Silicon, QEMU from Homebrew.</p>
 <pre class="code-panel">$ brew install qemu
-$ tar xzf open400i-0.6.0.tar.gz
-$ cd open400i-0.6.0
+$ tar xzf open400i-0.8.0.tar.gz
+$ cd open400i-0.8.0
 $ ./run.sh</pre></article>
       </div>
       <a class="panel-link" href="download.html">Download page with full steps →</a>
@@ -176,7 +176,7 @@ $ make run</pre>
         <div class="status-row"><span>C compiler</span><i><b style="width:75%"></b></i><em>Working</em></div>
         <div class="status-row"><span>COBOL</span><i><b style="width:70%"></b></i><em>Working</em></div>
         <div class="status-row"><span>RPG</span><i><b style="width:65%"></b></i><em>Working</em></div>
-        <p class="status-note">Bars are a rough picture, not measured completion. Status of the current 0.6.0 source tree.</p>
+        <p class="status-note">Bars are a rough picture, not measured completion. Status of the current 0.8.0 source tree.</p>
         <a class="panel-link" href="docs/roadmap.html">See project roadmap →</a>
       </article>
     </section>
