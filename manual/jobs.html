@@ -15,7 +15,7 @@
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 9</p><h1>Jobs and command scripts</h1>
 <p class="lead">Submit work to the job queue, run it, read its log, and write command scripts with variables, conditions and loops.</p>
-<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#quick-reference">Quick reference</a><a href="#command-script-jobs">Command-script jobs</a></nav><h2 id="quick-reference">Quick reference</h2>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#quick-reference">Quick reference</a><a href="#compiling-in-batch">Compiling in batch</a><a href="#command-script-jobs">Command-script jobs</a></nav><h2 id="quick-reference">Quick reference</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -56,8 +56,24 @@
 <td>Run a program now</td>
 <td><code>CALL name [PARM(a 'b c')]</code></td>
 </tr>
+<tr>
+<td>Compile in a job</td>
+<td>the compile commands in a script, then <code>SBMJOB SCRIPT</code></td>
+</tr>
+<tr>
+<td>Hold a record, let it go</td>
+<td><code>RTVRCD ... LOCK(*YES)</code>, <code>RLSRCD FILE(lib/file)</code></td>
+</tr>
 </tbody>
-</table></div><h2 id="command-script-jobs">Command-script jobs</h2>
+</table></div><h2 id="compiling-in-batch">Compiling in batch</h2>
+<p>The compile commands (<code>CRTBNDC</code>, <code>CRTBNDCBL</code>, <code>CRTBNDRPG</code>, <code>CRTSQLCBL</code>, <code>CRTSQLRPG</code>) are allowed in a command script. Each one runs all its steps inside the job, so a script can compile a program and then <code>CALL</code> it, and <code>SBMJOB SCRIPT</code> does the work as a job with a job log and a completion message. A failed compile stops the job like a failed <code>CALL</code>, unless the next step is <code>MONMSG</code>.</p>
+<pre><code class="language-text">Open400i&gt; CRTOBJ DEMO/BUILD CRTBNDRPG PGM(HELLO) SRCSTMF(hello.rpgle)
+Open400i&gt; ADDLINE DEMO/BUILD MONMSG EXEC(SNDMSG compile failed)
+Open400i&gt; ADDLINE DEMO/BUILD CALL HELLO
+Open400i&gt; SBMJOB SCRIPT DEMO/BUILD
+Open400i&gt; RUNJOB
+Open400i&gt; DSPJOB
+</code></pre><h2 id="command-script-jobs">Command-script jobs</h2>
 <p>A job can also be a short command script instead of a catalog program. Store
 the commands in an object, separated by <code>;</code>, then submit it:</p>
 <pre><code>CRTLIB DEMO
@@ -361,11 +377,15 @@ the end.</p>
 <li>A job stops after 256 steps (exit status 5).</li>
 </ul>
 <h3 id="commands-allowed-in-a-script">Commands allowed in a script</h3>
-<p><code>CALL program</code>, <code>SNDMSG text</code> (writes the text to the job log),
+<p><code>CALL program</code> (a catalog program, or a compiled program, the stream file
+<code>NAME.PGM</code>), the compile commands <code>CRTBNDC</code>, <code>CRTBNDCBL</code>, <code>CRTBNDRPG</code>,
+<code>CRTSQLCBL</code> and <code>CRTSQLRPG</code> (each runs all its steps inside the job; a
+failed compile stops the job like a failed CALL, and <code>MONMSG</code> can catch it,
+so <code>SBMJOB SCRIPT</code> compiles in batch), <code>SNDMSG text</code> (writes the text to the job log),
 <code>SNDMSG TOUSR(profile|*ALL) text</code>, <code>CRTLIB</code>, <code>CRTOBJ</code>, <code>ADDLINE</code>, <code>DSPOBJ</code>, <code>DLTOBJ</code>,
 <code>DLTLIB</code>, <code>CHGOBJOWN</code>, <code>WRKOBJ</code>, <code>WRKLIB</code>, <code>SBMJOB SCRIPT library/name</code>,
 <code>SBMJOB program</code> (catalog name only), either one optionally followed by
-<code>TIMLMT(seconds)</code> (see the user manual's time-limit notes), and the statements
+<code>TIMLMT(seconds)</code> (see the time-limit notes in the documentation on the website), and the statements
 below. A
 submitted job is queued for the same profile and runs at a later <code>RUNJOB</code>,
 never inside the current job; a failed submit can be caught with
@@ -416,11 +436,11 @@ with exit status 1. Object commands report their own errors (for example
 </tr>
 <tr>
 <td><code>SQL statement</code></td>
-<td>Runs a statement of the SQL subset (user manual, "SQL"). A transaction begun in a job belongs to it and is rolled back when the job ends without <code>SQL COMMIT</code>; while another job or the console has one open, statements fail with "Another job has an SQL transaction open". A failed statement is a command failure (<code>MONMSG</code> can monitor it).</td>
+<td>Runs a statement of the SQL subset (website documentation, "SQL"). A transaction begun in a job belongs to it and is rolled back when the job ends without <code>SQL COMMIT</code>; while another job or the console has one open, statements fail with "Another job has an SQL transaction open". A failed statement is a command failure (<code>MONMSG</code> can monitor it).</td>
 </tr>
 <tr>
 <td><code>SNDRCVF DSPF(lib/name) [FKEY(&amp;k)] [MODE(*BLOCK)]</code> / <code>SNDF DSPF(lib/name)</code></td>
-<td>Show a display file (see the user manual, "Screens") and read its input fields into their variables, one at a time or, with <code>MODE(*BLOCK)</code>, all at once (Tab / Shift-Tab move, Enter submits); <code>&amp;k</code> gets <code>ENTER</code>, <code>F3</code> or <code>F12</code>; F7/F8 page an <code>SFL</code> list. <code>SNDF</code> only draws. A bad display file stops the job (status 4).</td>
+<td>Show a display file (see the documentation on the website, "Screens") and read its input fields into their variables, one at a time or, with <code>MODE(*BLOCK)</code>, all at once (Tab / Shift-Tab move, Enter submits); <code>&amp;k</code> gets <code>ENTER</code>, <code>F3</code> or <code>F12</code>; F7/F8 page an <code>SFL</code> list. With <code>SFL row rows lib/file SELECT opt key</code>, each list row has an option field; Enter puts the first option typed in <code>&amp;opt</code> and that record's first field in <code>&amp;key</code> (both empty when none was typed; on the serial console this needs <code>MODE(*BLOCK)</code>). <code>SNDF</code> only draws. A bad display file stops the job (status 4).</td>
 </tr>
 <tr>
 <td><code>CHGJOB INQMSGRPY(*RQD|*DFT|*SYSRPYL)</code></td>
@@ -511,6 +531,10 @@ with exit status 1. Object commands report their own errors (for example
 <td>The ID of the last monitored failure, or empty.</td>
 </tr>
 <tr>
+<td><code>RTVMSG MSGID(id) MSGF(lib/name) [MSGDTA(words)] [MSG(&amp;t)] [SEV(&amp;s)]</code></td>
+<td>A message description's text, with <code>&amp;1</code>..<code>&amp;9</code> filled from the words of <code>MSGDTA</code>, and its severity (see Message files).</td>
+</tr>
+<tr>
 <td><code>MONMSG EXEC(step)</code></td>
 <td>Right after a failing <code>CALL</code> or object command (<code>CRTLIB</code>, <code>CRTOBJ</code>, <code>ADDLINE</code>, <code>DSPOBJ</code>, <code>DLTOBJ</code>, <code>DLTLIB</code>, <code>CHGOBJOWN</code>, <code>WRKOBJ</code>, <code>WRKLIB</code>): monitor it and run <code>step</code> (which may be a <code>GOTO</code>). After a step that worked, nothing happens.</td>
 </tr>
@@ -529,7 +553,7 @@ even inside quotes.</p>
 exist only while their job runs.</p>
 <h3 id="record-files">Record files</h3>
 <p><code>RTVRCD FILE(library/file) RRN(n) VAR(&amp;name)</code> copies record n of a record
-file (see the user manual), without trailing blanks, into a <code>*CHAR</code> variable.
+file (see the documentation on the website), without trailing blanks, into a <code>*CHAR</code> variable.
 For a keyed file, <code>KEY(value)</code> instead of <code>RRN(n)</code> finds the record with
 that key (blank-padded to the key length); "Key not found." is a command
 failure like a missing RRN. <code>KEYGT(value)</code> reads the record with the next
@@ -542,8 +566,28 @@ MONMSG EXEC(LEAVE);SNDMSG walk=&amp;R;CHGVAR VAR(&amp;K) VALUE(%SST(&amp;R 1 4))
 </code></pre>
 <p>On a file with fields (<code>CRTPF ... FIELDS()</code>), <code>FIELD(name)</code> copies just
 that field; a number field comes without leading zeros (<code>-12</code>, <code>7</code>), so a
-<code>*DEC</code> variable can take it. <code>FIELD()</code> on a file without fields, or an
+<code>*DEC</code> variable can take it. A field with decimal places (<code>CRTPF ...
+FIELDS(PRICE:S7.2)</code>) comes with its point and all its places (<code>12.50</code>,
+<code>-0.07</code>); <code>ADDRCD</code>/<code>CHGRCD ... VALUES()</code> take <code>12.5</code> or <code>12</code> for it and
+refuse more places than the field has. <code>FIELD()</code> on a file without fields, or an
 unknown field name, stops the job.</p>
+<p>Record locks (2026-12-10): in a job, <code>RTVRCD ... LOCK(*YES)</code> also holds
+the record for the job until it changes it (<code>CHGRCD</code>), deletes it
+(<code>DLTRCD</code>), locks another record of the same file, gives it up with
+<code>RLSRCD FILE(library/file)</code>, or ends. While it is held, another job's
+<code>CHGRCD</code> or <code>DLTRCD</code> of that record waits up to 10 seconds (giving way to
+the other jobs, as <code>DLYJOB</code> does), and its <code>RTVRCD ... LOCK(*YES)</code> waits
+<code>WAIT(0-60)</code> seconds (10 if not given); if the record is still held, the
+step fails with <code>OPN0016</code> ("Record 1 of DEMO/ACCT is locked by job 1.").
+SQL <code>UPDATE</code> and <code>DELETE</code>, <code>CLRPFM</code>, and programs' record updates and
+deletes do not wait: they are refused while another job holds a record
+they would change. A logical file shares the locks of its physical file.
+At most 16 records are locked at once; locks live in memory and only
+jobs hold them (<code>make check-record-locks</code>):</p>
+<pre><code>DCL VAR(&amp;B) TYPE(*DEC) LEN(7)
+RTVRCD FILE(DEMO/ACCT) KEY(0001) FIELD(BAL) VAR(&amp;B) LOCK(*YES)
+CHGVAR VAR(&amp;B) VALUE(&amp;B + 10);CHGRCD DEMO/ACCT 1 VALUES(1 &amp;B)
+</code></pre>
 <p>Storing into a <code>*DEC</code> or <code>*LGL</code> variable (with <code>RTVRCD</code>, <code>RTVJOBA</code> or
 <code>RTVTIME</code>) now requires a value of that type; text
 such as <code>BOLT</code> stops the job ("Value is not a whole number, as a *DEC
@@ -585,6 +629,49 @@ not.</p>
 SNDUSRMSG MSG('Clear the work file?') VALUES(Y N) DFT(N) MSGRPY(&amp;R)
 IF COND(&amp;R *EQ Y) THEN(CLRPFM DEMO/WORK)
 </code></pre>
+<h3 id="message-files">Message files</h3>
+<p>A message file (2026-12-11) keeps message texts under IDs, so a script
+names a message instead of spelling it out. Each description has an ID
+(three letters and four digits), a severity (0-99, 0 if not given) and a
+text of up to 80 characters in which <code>&amp;1</code> to <code>&amp;9</code> stand for the words of
+the message data.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CRTMSGF lib/name</code></td>
+<td>Create an empty message file in your library.</td>
+</tr>
+<tr>
+<td><code>ADDMSGD MSGID(id) MSGF(lib/name) MSG(text) [SEV(n)] [CHG(*YES)]</code></td>
+<td>Add a description (up to 100); <code>CHG(*YES)</code> replaces one with the same ID.</td>
+</tr>
+<tr>
+<td><code>RMVMSGD MSGID(id) MSGF(lib/name)</code></td>
+<td>Remove a description.</td>
+</tr>
+<tr>
+<td><code>DSPMSGD MSGF(lib/name) [MSGID(id)]</code></td>
+<td>List the descriptions (<code>DSPMSGD</code> alone lists the system's failure IDs).</td>
+</tr>
+</tbody>
+</table></div>
+<p>In a script, <code>SNDUSRMSG MSGID(id) MSGF(lib/name) [MSGDTA(words)]</code> takes the
+text from the file instead of <code>MSG</code>, shows its severity, and works with
+<code>VALUES</code>, <code>DFT</code>, <code>MSGRPY</code> and the reply list as before. A missing
+description is an <code>OPN0061</code> failure that <code>MONMSG</code> can monitor.</p>
+<pre><code>ADDMSGD MSGID(USR0001) MSGF(DEMO/MSGS) MSG('Ship order &amp;1 to &amp;2?') SEV(40)
+</code></pre>
+<pre><code>DCL VAR(&amp;R) LEN(1)
+SNDUSRMSG MSGID(USR0001) MSGF(DEMO/MSGS) MSGDTA(42 ACME) VALUES(Y N) MSGRPY(&amp;R)
+</code></pre>
+<p>The data is words, not typed fields; there is no second-level text, and
+the reply values and default stay in the <code>SNDUSRMSG</code> step.</p>
 <h3 id="message-ids">Message IDs</h3>
 <p>Every failure message a command prints belongs to a class
 with an ID, <code>OPN</code> and four digits. <code>DSPMSGD</code> lists them:</p>
@@ -615,6 +702,10 @@ with an ID, <code>OPN</code> and four digits. <code>DSPMSGD</code> lists them:</
 <tr>
 <td><code>OPN0013</code></td>
 <td>Not authorized</td>
+</tr>
+<tr>
+<td><code>OPN0016</code></td>
+<td>Record locked by another job</td>
 </tr>
 <tr>
 <td><code>OPN0017</code></td>
@@ -661,13 +752,13 @@ monitored in this script into <code>&amp;v</code> (empty if none):</p>
 RTVRCD FILE(DEMO/CUST) RRN(&amp;N) VAR(&amp;R);MONMSG MSGID(OPN0061) EXEC(LEAVE)
 CALL nosuch;MONMSG MSGID(OPN0000);RCVMSG MSGID(&amp;M);SNDMSG why=&amp;M
 </code></pre>
-<p>Differences from IBM i: there is no message file, no message text or data
-behind an ID, no <code>CPF</code> IDs, no generic IDs other than <code>OPN0000</code>, and
+<p>Differences from IBM i: the system's <code>OPN</code> IDs have no message file, text or data
+behind them (your own IDs can, see Message files), no <code>CPF</code> IDs, no generic IDs other than <code>OPN0000</code>, and
 <code>RCVMSG</code> has no queue, type or text. One ID covers a whole class of
 failures, and the console shows only the text, not the ID.</p>
 <h3 id="data-queues">Data queues</h3>
 <p><code>RCVDTAQ DTAQ(library/name) VAR(&amp;name)</code> removes the oldest entry of a data
-queue (see the user manual) and stores it in a <code>*CHAR</code> variable. An empty queue
+queue (see the documentation on the website) and stores it in a <code>*CHAR</code> variable. An empty queue
 is a command failure ("Data queue is empty."). <code>WAIT(seconds)</code> (1-60,
 2026-12-06) looks again every 50 ms first; under <code>RUNJOB *ALL MAXACT(n)</code>
 the other active jobs run while it waits, so a job started with it can
@@ -790,7 +881,7 @@ nothing here has been checked against a real IBM i system.</p>
   and time through system values and job attributes, in job-defined
   formats and the local time zone. Here there is one fixed format, always
   UTC, and no system values.</li>
-<li><strong>Commands.</strong> The commands are Open400i's own (see the user manual); they only
+<li><strong>Commands.</strong> The commands are Open400i's own (see the documentation on the website); they only
   share names with IBM i commands and do not accept their parameters or
   behave like them.</li>
 <li><strong>Variables in messages.</strong> <code>&amp;name</code> is replaced everywhere in a step,
@@ -803,5 +894,5 @@ CL source member, which has not been tried.</p>
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="messages.html">← 8. Messages and display files</a><a class="next" href="network.html">10. Network and remote console →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.3 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

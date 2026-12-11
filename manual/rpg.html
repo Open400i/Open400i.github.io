@@ -358,7 +358,8 @@ does not matter outside quotes, and an optional <code>**FREE</code> line comes f
   record file made with <code>CRTPF ... FIELDS()</code>, or a logical file made with
   <code>CRTLF</code> (its physical file's fields, its own key). rpgc reads the file's field
   list while compiling (the RECORD_DESCRIBE system call) and declares one
-  variable per field: <code>An</code> fields become <code>CHAR(n)</code>, <code>Sn</code> fields <code>ZONED(n:0)</code>,
+  variable per field: <code>An</code> fields become <code>CHAR(n)</code>, <code>Sn</code> fields <code>ZONED(n:0)</code>
+  (<code>ZONED(n:p)</code> for a field with decimal places, <code>Sn.p</code>; examples/prices.rpgle),
   <code>L</code>, <code>T</code> and <code>Z</code> fields <code>CHAR(10)</code>, <code>CHAR(8)</code> and <code>CHAR(19)</code>.</li>
 <li><code>DCL-F name WORKSTN EXTFILE('LIB/NAME');</code> names a display file, the
   screen objects that scripts show with <code>SNDRCVF</code> (see the main README,
@@ -366,8 +367,12 @@ does not matter outside quotes, and an optional <code>**FREE</code> line comes f
   variable per <code>IN</code> or <code>OUT</code> field: <code>An</code> becomes <code>CHAR(n)</code>, <code>Sn</code> a whole
   number of n digits. <code>EXFMT name;</code> shows the screen with the variables'
   values, waits for the operator and puts what was typed back into them;
-  <code>*IN03</code> or <code>*IN12</code> is on when F3 or F12 ended it. There are no record
-  formats, indicators on fields or subfiles. examples/ordscr.rpgle is an
+  <code>*IN03</code> or <code>*IN12</code> is on when F3 or F12 ended it. A list line
+  <code>SFL row rows LIB/FILE SELECT OPT KEY</code> declares OPT as <code>CHAR(1)</code> and KEY
+  like the list file's first field: after EXFMT they hold the option typed
+  next to a record and that record's first field (examples/pick.rpgle,
+  <code>make check-pick-list</code>). There are no record formats, indicators on
+  fields or input-capable subfiles. examples/ordscr.rpgle is an
   order-entry screen; on the host (check-rpg-model) EXFMT prints the values
   and reads <code>NAME=value</code> lines until <code>ENTER</code>, <code>F3</code> or <code>F12</code>, and the display
   file is examples/LIB.NAME.dspf.</li>
@@ -506,12 +511,20 @@ list is a partial key (examples/orders.rpgle).</p>
 </ul>
 <p>Embedded SQL (<code>exec sql ...;</code>, compiled with <code>CRTSQLRPG</code>) is described in
 <a href="sql.html">languages/sql</a>.</p>
+<h2 id="finding-mistakes">Finding mistakes</h2>
+<p><code>DUMP;</code> (or <code>DUMP(A);</code>) prints the program's variables with their values:
+the global variables and program parameters, the first 10 elements of an
+array, data structures as their characters, and the indicators that are on.
+An error that no <code>MONITOR</code> catches prints the same list after its message,
+so the values that led to it are on the screen (or in the spooled file with
+<code>CALL ... OUTPUT(*PRINT)</code>). examples/dump.rpgle; variables local to a
+procedure are not shown.</p>
 <h2 id="not-there-yet">Not there (yet)</h2>
 <p>The RPG cycle (a program runs its main part once; <code>*INLR</code> is accepted and
 ignored), fixed-form specifications, pointers, edit code <code>Y</code>, <code>TIME</code> and
 <code>TIMESTAMP</code> as types of their own, calling procedures in other programs
 (<code>EXTPROC</code>), printer files, and display files beyond one screen per
-<code>EXFMT</code> (no record formats, subfiles or field indicators).</p>
+<code>EXFMT</code> (no record formats, input-capable subfiles or field indicators).</p>
 <h2 id="how-it-works">How it works</h2>
 <p><code>rpgc</code> keeps the whole source as tokens, builds a tree of declarations and
 statements, and then writes C, checking names and types as it goes. A
@@ -547,5 +560,5 @@ from <code>$RPG_HOST_PROGRAMS</code>, which writes its parameters back to a file
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="cobol.html">← 13. COBOL programming</a><a class="next" href="sql.html">15. Embedded SQL in COBOL and RPG →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.3 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

@@ -265,3 +265,28 @@ code{color:var(--green)}
 .dl-main .code-panel{max-width:100%}
 .dl-list{padding-left:20px}.dl-list li{margin:5px 0}
 .dl-main a:not(.neon-button):not(.panel-link){color:var(--cyan)}
+/* system map (docs/architecture.html) */
+.arch-map{margin:18px 0 8px}
+.arch-scroll{overflow-x:auto;border:1px solid rgba(0,234,255,.35);background:#050714;padding:8px}
+.sysmap{display:block;width:100%;min-width:860px;height:auto}
+.sysmap .host{fill:rgba(85,255,66,.04);stroke:var(--green);stroke-width:1.2;stroke-dasharray:5 4}
+.sysmap .qemu{fill:rgba(0,234,255,.03);stroke:var(--cyan);stroke-width:1.4}
+.sysmap .ub{fill:rgba(255,34,206,.07);stroke:var(--pink);stroke-width:1}
+.sysmap .kb{fill:rgba(0,234,255,.06);stroke:var(--cyan);stroke-width:1}
+.sysmap .db,.sysmap .plat{fill:rgba(255,229,0,.04);stroke:var(--yellow);stroke-width:1}
+.sysmap .bk,.sysmap .bk2,.sysmap .pb,.sysmap .hb{fill:var(--panel);stroke:var(--cyan);stroke-width:1.1}
+.sysmap .bk2{stroke:var(--yellow)}.sysmap .pb{stroke:var(--pink)}.sysmap .hb{stroke:var(--green)}
+.sysmap .t{fill:var(--white);font:600 14px var(--mono)}
+.sysmap .s{fill:var(--muted);font:12px var(--mono)}
+.sysmap .lb{fill:var(--yellow);font:700 13px var(--mono);letter-spacing:.06em}
+.sysmap .lp{fill:var(--pink)}.sysmap .lc{fill:var(--cyan)}.sysmap .lg{fill:var(--green)}
+.sysmap .al{fill:var(--muted);font:italic 12px var(--mono)}
+.sysmap .ar{stroke:var(--white);stroke-width:1.3;fill:none}
+.sysmap .ahp{fill:var(--white)}
+.sysmap .rt{fill:var(--pink)}
+.sysmap .rn{fill:#fff;font:700 12px var(--mono)}
+.arch-map figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+ol.route{list-style:none;padding:0;margin:8px 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+ol.route li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;border:1px solid rgba(255,34,206,.35);padding:10px;background:var(--panel)}
+ol.route .dot{width:24px;height:24px;border-radius:50%;background:var(--pink);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+ol.route b{color:var(--white)}

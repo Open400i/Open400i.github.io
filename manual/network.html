@@ -15,7 +15,7 @@
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 10</p><h1>Network and remote console</h1>
 <p class="lead">The virtual LAN, PING and NETSTAT, and sharing the console over TCP.</p>
-<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#networking-and-the-remote-console">Networking and the remote console</a><a href="#security">Security</a></nav><h2 id="networking-and-the-remote-console">Networking and the remote console</h2>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#networking-and-the-remote-console">Networking and the remote console</a><a href="#sql-service-on-port-4400">SQL service on port 4400</a><a href="#security">Security</a></nav><h2 id="networking-and-the-remote-console">Networking and the remote console</h2>
 <p>The kernel drives the pSeries virtual LAN (<code>kernel/net.c</code>;
 QEMU's <code>spapr-vlan</code> device, which <code>-M pseries</code> adds by default, or
 <code>-nic user,model=spapr-vlan,...</code>). It has a fixed address, 10.0.2.15/24
@@ -50,10 +50,29 @@ encryption: the remote console is a plain-text copy of the one console
 session, so a password typed there crosses the network in clear, and a
 session left signed on stays signed on after the connection closes (the
 next connection must give the password). Do not expose the port beyond
-your own machine.</p><h2 id="security">Security</h2>
+your own machine.</p><h2 id="sql-service-on-port-4400">SQL service on port 4400</h2>
+<p>Open400i also serves SQL over the network, on TCP port 4400. Up to 3 clients can be connected at the same time, next to the remote console. <code>run.sh</code> in the release archive forwards the port, so from your computer any line-based TCP client works, for example <code>nc 127.0.0.1 4400</code>:</p>
+<pre><code class="language-text">$ nc 127.0.0.1 4400
+Open400i SQL service
+Profile: STUDENT
+Password: ********
+Signed on as STUDENT. One SQL statement per line; QUIT ends.
+SELECT * FROM SHOP/ITEMS WHERE PRICE &gt; 100
+   (the rows, as the console's SQL command shows them)
+OK.
+QUIT
+Bye.
+</code></pre>
+<ul>
+<li><strong>Sign-on.</strong> The service asks for <code>Profile:</code> and <code>Password:</code> and uses the console's checks: wrong passwords count toward disabling the profile, and sign-ons go to the audit log. The profile needs a current password, so set it at the console first; an expired password is refused with "change it at the console first".</li>
+<li><strong>Statements.</strong> Send one statement per line, without the <code>SQL</code> command word, up to 511 characters. Each statement's output ends with <code>OK.</code> or <code>FAILED OPNnnnn.</code> (see <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/message-ids.html">Message IDs</a>). Statements run with the profile's authority. <code>QUIT</code> ends the connection.</li>
+<li><strong>Sessions.</strong> Every connection has its own SQL session, so a transaction (<code>BEGIN</code> ... <code>COMMIT</code> or <code>ROLLBACK</code>) belongs to that client only, and it is rolled back if the connection closes first.</li>
+<li><strong>While the console is busy.</strong> Clients can connect and sign on at any time. A statement sent while the console runs a command gets <code>Waiting: the system is running a command; the statement runs when it ends.</code> and runs as soon as the console is back at its command line. Statements never run in the middle of a command, whose files may be half changed. A long-running program that writes no output still holds statements back until it ends.</li>
+<li><code>NETSTAT</code> counts the SQL connections and the statements that had to wait for a command. Like the remote console, the service is not encrypted (password included), so keep the port on 127.0.0.1.</li>
+</ul><h2 id="security">Security</h2>
 <div class="callout"><b>Plain text:</b> the remote console and 5250 sessions are not encrypted, and a password typed there crosses the connection in clear. Forward the ports to 127.0.0.1 only.</div>
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="jobs.html">← 9. Jobs and command scripts</a><a class="next" href="stream-files.html">11. Stream files and the editor →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.3 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

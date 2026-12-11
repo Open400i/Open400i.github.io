@@ -15,7 +15,7 @@
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 5</p><h1>Objects and libraries</h1>
 <p class="lead">Named objects in libraries: creating, reading, removing and handing them over, and keeping them safe.</p>
-<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#quick-reference">Quick reference</a><a href="#objects-and-the-object-store">Objects and the object store</a><a href="#deleting-and-transferring-objects">Deleting and transferring objects</a><a href="#backing-up-and-restoring">Backing up and restoring</a></nav><h2 id="quick-reference">Quick reference</h2>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#quick-reference">Quick reference</a><a href="#objects-and-the-object-store">Objects and the object store</a><a href="#deleting-and-transferring-objects">Deleting and transferring objects</a><a href="#backing-up-and-restoring">Backing up and restoring</a><a href="#several-libraries-in-one-save-file">Several libraries in one save file</a></nav><h2 id="quick-reference">Quick reference</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -61,12 +61,16 @@
 <td><code>CHGOBJOWN lib/name profile</code></td>
 </tr>
 <tr>
-<td>Save a library</td>
-<td><code>SAVLIB LIB(lib) SAVF(lib/name)</code></td>
+<td>Save libraries</td>
+<td><code>SAVLIB LIB(lib [lib ...]) SAVF(lib/name)</code> (up to 8)</td>
 </tr>
 <tr>
-<td>Restore a library</td>
-<td><code>RSTLIB SAVF(lib/name) [RSTLIB(lib)]</code></td>
+<td>Restore libraries</td>
+<td><code>RSTLIB SAVF(lib/name) [LIB(lib ...)] [RSTLIB(lib)]</code></td>
+</tr>
+<tr>
+<td>See what a save file holds</td>
+<td><code>DSPSAVF SAVF(lib/name)</code></td>
 </tr>
 </tbody>
 </table></div><h2 id="objects-and-the-object-store">Objects and the object store</h2>
@@ -193,9 +197,23 @@ commands also work as script steps. <code>make check-save-restore</code> covers 
 monitors only that kind of failure, several <code>MONMSG</code> steps can follow one
 command, and <code>RCVMSG MSGID(&amp;v)</code> tells which failure was monitored. Unlike
 IBM i there is no message file: one ID covers a class of failures, and the
-messages keep their text. <code>make check-message-id</code> covers it.</p>
+messages keep their text. <code>make check-message-id</code> covers it.</p><h2 id="several-libraries-in-one-save-file">Several libraries in one save file</h2>
+<p>Since 0.8.3 one save file can hold up to 8 libraries. Name them all in <code>LIB()</code>:</p>
+<pre><code class="language-text">Open400i&gt; SAVLIB LIB(A1 B1) SAVF(BK/TWO)
+Open400i&gt; DSPSAVF SAVF(BK/TWO)
+Open400i&gt; RSTLIB SAVF(BK/TWO)
+Open400i&gt; RSTLIB SAVF(BK/TWO) LIB(B1)
+Open400i&gt; RSTLIB SAVF(BK/TWO) LIB(B1) RSTLIB(C1)
+</code></pre>
+<ul>
+<li><code>DSPSAVF</code> lists every object with the library it came from.</li>
+<li><code>RSTLIB SAVF(...)</code> alone restores all the libraries in the file. <code>LIB(...)</code> restores only the ones named.</li>
+<li><code>RSTLIB(lib)</code> restores under another library name. It works when one library is restored, so pair it with <code>LIB()</code> on a file that holds several.</li>
+<li>All the libraries together must fit in one save file, about 128 KiB.</li>
+<li>Save files made before 0.8.3, with one library, still restore as before, and saving one library still writes the old format.</li>
+</ul>
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="menus.html">← 4. Menus and screens</a><a class="next" href="security.html">6. Profiles and security →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.3 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

@@ -373,11 +373,19 @@ Open400i&gt; CALL CUSTFILE
   field does not hold its type (letters in a number field)
   (tests/file_status.cob).</li>
 <li>Limits are the record files': records up to 128 bytes, 8 fields,
-  64 KiB per file. Each operation is one system call; files are not
-  locked between programs.</li>
+  128 KiB per file. Each operation is one system call; programs do not
+  lock records (a record a script job holds with <code>RTVRCD ... LOCK(*YES)</code>
+  cannot be rewritten or deleted).</li>
 </ul>
 <p>Embedded SQL (<code>EXEC SQL ... END-EXEC</code>, compiled with <code>CRTSQLCBL</code>) is
 described in <a href="sql.html">languages/sql</a>.</p>
+<h2 id="finding-mistakes">Finding mistakes</h2>
+<p><code>CRTBNDCBL PGM(name) SRCSTMF(file) DEBUG(*YES)</code> compiles with cobc's
+run-time checks (<code>-debug</code>): subscripts and reference modification out of
+range, bad numeric data and the like stop the program with the source file
+and line, the item, and the last statement run, instead of reading or
+writing past the item. examples/dbgtest.cob reads past its table;
+<code>make check-cobol-debug</code> checks the message.</p>
 <h2 id="screens">Screens</h2>
 <p>A program shows an Open400i display file (the screen objects that scripts
 show with <code>SNDRCVF</code>; see the main README, "Screens (display files)") with</p>
@@ -391,7 +399,9 @@ the item that holds its value. The values are shown, the operator edits the
 input fields, and what was typed comes back into the items. A last item
 without a name gets the key that ended the screen: 0 Enter, 3 F3, 12 F12.
 <code>RETURN-CODE</code> is 0, or -2 (no such display file), -13 (not authorized) or
--22 (not valid). examples/ordscr.cob is an order-entry screen, checked over
+-22 (not valid). A list line <code>SFL row rows LIB/FILE SELECT OPT KEY</code> adds two
+names to pass, OPT and KEY: the option typed next to a record and that
+record's first field. examples/ordscr.cob is an order-entry screen, checked over
 5250 by <code>make check-cobol-screen</code>. The SCREEN SECTION is not supported.</p>
 <h2 id="building-it">Building it</h2>
 <p>GnuCOBOL and GMP are not in this repository. <code>make cobol</code> runs
@@ -460,5 +470,5 @@ license) and are added to libcob.a.</p>
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="c.html">← 12. C programming</a><a class="next" href="rpg.html">14. RPG programming →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.3 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

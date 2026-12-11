@@ -77,8 +77,8 @@ many entries. The selectors move to format 3 at the first mount, and a
 kernel from before this change refuses the disk. A whole 2 MiB log bank
 still has to hold every live object, so about 120 objects at the full
 16 KiB fill it; a write that cannot fit after compaction fails.</p>
-<p>Record files and save-file entries may be up to 64 KiB: the
-kernel stores a larger value as the object plus up to three hidden parts,
+<p>Record files and save-file entries may be up to 128 KiB (64 KiB before 0.8.3): the
+kernel stores a larger value as the object plus up to seven hidden parts,
 all written as one group that a crash leaves either complete or not
 there at all, so a file of 300 records of 124 bytes (37 KB) is one file.
 Parts are invisible: <code>WRKOBJ</code> shows the file once with its whole size,
@@ -186,5 +186,5 @@ service tools instead; this is not that.</p>
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="objects.html">← 5. Objects and libraries</a><a class="next" href="database.html">7. Record files and SQL →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.3 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

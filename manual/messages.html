@@ -15,7 +15,7 @@
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 8</p><h1>Messages and display files</h1>
 <p class="lead">Message queues between profiles and jobs, inquiry messages, full-screen forms for scripts and programs, and spooled output and printing.</p>
-<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#messages">Messages</a><a href="#display-files">Display files</a><a href="#display-files-in-programs">Display files in programs</a><a href="#spooled-output-and-printing">Spooled output and printing</a></nav><h2 id="messages">Messages</h2>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#messages">Messages</a><a href="#display-files">Display files</a><a href="#display-files-in-programs">Display files in programs</a><a href="#lists-to-pick-from">Lists to pick from</a><a href="#message-files">Message files</a><a href="#spooled-output-and-printing">Spooled output and printing</a></nav><h2 id="messages">Messages</h2>
 <p>Each profile has a message queue:</p>
 <ul>
 <li><code>SNDMSG TOUSR(profile) text</code> sends a message (up to 79 characters);
@@ -98,7 +98,56 @@ and read again. F3 or F12 ends the screen at once; <code>&amp;K</code> receives 
 the list cannot take input or selection options and shows each record as
 stored, cut to 80 columns; and only the console that runs <code>RUNJOB</code> shows
 screens (<code>make check-screens</code>).</p><h2 id="display-files-in-programs">Display files in programs</h2>
-<p>The same display files can be shown by programs: RPG with <code>DCL-F name WORKSTN EXTFILE('LIB/NAME')</code> and <code>EXFMT name;</code> (<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/rpg.html#the-language">chapter 14</a>), COBOL with <code>CALL "O4SCREEN"</code> (<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/cobol.html#screens">chapter 13</a>). The program fills the fields, the operator edits them, and what was typed comes back into the program's variables, with the key that ended the screen (Enter, F3 or F12).</p><h2 id="spooled-output-and-printing">Spooled output and printing</h2>
+<p>The same display files can be shown by programs: RPG with <code>DCL-F name WORKSTN EXTFILE('LIB/NAME')</code> and <code>EXFMT name;</code> (<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/rpg.html#the-language">chapter 14</a>), COBOL with <code>CALL "O4SCREEN"</code> (<a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/cobol.html#screens">chapter 13</a>). The program fills the fields, the operator edits them, and what was typed comes back into the program's variables, with the key that ended the screen (Enter, F3 or F12).</p><h2 id="lists-to-pick-from">Lists to pick from</h2>
+<p>A list line in a display file can end in <code>SELECT opt key</code>. Each row of the list then gets a one-character option field, like a work-with screen. When the operator presses Enter, the first option typed goes into <code>opt</code>, and the first field of that row's record goes into <code>key</code>. Both are empty when nothing was typed.</p>
+<pre><code class="language-text">TEXT 1 2 'Parts' HI
+TEXT 2 2 '5=Show   F3=Exit'
+SFL 4 6 DEMO/PARTS SELECT OPT PARTKEY
+OUT MSG 12 2 A32
+</code></pre>
+<ul>
+<li>In a script: <code>SNDRCVF DSPF(DEMO/PICKSCR) FKEY(&amp;K)</code> puts the option in <code>&amp;OPT</code> and the key in <code>&amp;PARTKEY</code>. On the serial console this needs <code>MODE(*BLOCK)</code>; on 5250 it works either way.</li>
+<li>In RPG: <code>EXFMT</code> fills <code>OPT</code> (<code>CHAR(1)</code>) and <code>PARTKEY</code> (declared like the list file's first field). See examples/pick.rpgle in the <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/rpg.html">RPG chapter</a>.</li>
+<li>In COBOL: <code>CALL "O4SCREEN"</code> names <code>OPT</code> and <code>PARTKEY</code> like any other field.</li>
+</ul>
+<p>F7 and F8 page the list as before.</p><h2 id="message-files">Message files</h2>
+<p>A <strong>message file</strong> keeps message texts under IDs, so a script names a message instead of spelling it out. Each description has an ID (three letters and four digits, such as <code>USR0001</code>), a severity from 0 to 99 (0 if not given) and a text of up to 80 characters, in which <code>&amp;1</code> to <code>&amp;9</code> stand for the words of the message data. A file holds up to 100 descriptions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CRTMSGF lib/name</code></td>
+<td>Creates an empty message file in your library.</td>
+</tr>
+<tr>
+<td><code>ADDMSGD MSGID(id) MSGF(lib/name) MSG(text) [SEV(n)] [CHG(*YES)]</code></td>
+<td>Adds a description; <code>CHG(*YES)</code> replaces one with the same ID.</td>
+</tr>
+<tr>
+<td><code>RMVMSGD MSGID(id) MSGF(lib/name)</code></td>
+<td>Removes a description.</td>
+</tr>
+<tr>
+<td><code>DSPMSGD MSGF(lib/name) [MSGID(id)]</code></td>
+<td>Lists the descriptions, or one. <code>DSPMSGD</code> alone still lists the system's failure IDs.</td>
+</tr>
+</tbody>
+</table></div>
+<p>In a script, <code>SNDUSRMSG MSGID(id) MSGF(lib/name) [MSGDTA(words)]</code> takes the text from the file instead of <code>MSG</code>, shows its severity, and works with <code>VALUES</code>, <code>DFT</code>, <code>MSGRPY</code> and the <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/messages.html#messages">reply list</a> as before. <code>RTVMSG MSGID(id) MSGF(lib/name) [MSGDTA(words)] [MSG(&amp;t)] [SEV(&amp;s)]</code> puts the filled-in text and the severity into variables. A missing description fails with <code>OPN0061</code>, which <code>MONMSG</code> can monitor.</p>
+<pre><code class="language-text">Open400i&gt; CRTMSGF DEMO/MSGS
+Open400i&gt; ADDMSGD MSGID(USR0001) MSGF(DEMO/MSGS) MSG('Ship order &amp;1 to &amp;2?') SEV(40)
+Open400i&gt; DSPMSGD MSGF(DEMO/MSGS)
+</code></pre>
+<p>and in a script job:</p>
+<pre><code class="language-text">DCL VAR(&amp;R) LEN(1)
+SNDUSRMSG MSGID(USR0001) MSGF(DEMO/MSGS) MSGDTA(42 ACME) VALUES(Y N) MSGRPY(&amp;R)
+</code></pre>
+<p>The operator sees "Ship order 42 to ACME?" and answers Y or N. The message data is words, not typed fields; there is no second-level text, and the reply values and default stay in the <code>SNDUSRMSG</code> step. More in <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/jobs.html#message-files">the script language</a>.</p><h2 id="spooled-output-and-printing">Spooled output and printing</h2>
 <p>Add <code>OUTPUT(*PRINT)</code> to the end of a display command (<code>DSP...</code>), a work-with command (<code>WRK...</code>), <code>HELP</code>, <code>SQL</code> or <code>CALL</code>, and its output goes to a <strong>spooled file</strong> instead of the screen. For <code>CALL</code> that is what the program writes. Each spooled file is numbered per profile and begins with a line <code>Output of:</code> and the command.</p>
 <pre><code class="language-text">Open400i&gt; DSPPFM SHOP/ORDERS OUTPUT(*PRINT)
 Open400i&gt; WRKSPLF
@@ -144,5 +193,5 @@ Open400i&gt; PRTSPLF 1
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="database.html">← 7. Record files and SQL</a><a class="next" href="jobs.html">9. Jobs and command scripts →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.3 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

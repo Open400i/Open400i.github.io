@@ -15,7 +15,7 @@
 <main class="doc-content" id="main">
 <p class="kicker">USER MANUAL · CHAPTER 7</p><h1>Record files and SQL</h1>
 <p class="lead">Fixed-length record files with fields and keys, the SQL subset over them, and data queues, with a tutorial.</p>
-<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#tutorial-a-small-shop-database">Tutorial: a small shop database</a><a href="#record-files">Record files</a><a href="#keys-and-logical-files">Keys and logical files</a><a href="#sql">SQL</a><a href="#sql-statement-summary">SQL statement summary</a><a href="#data-queues">Data queues</a><a href="#work-with-data-queues">Work with data queues</a></nav><h2 id="tutorial-a-small-shop-database">Tutorial: a small shop database</h2>
+<nav class="page-toc" aria-label="In this chapter"><b>IN THIS CHAPTER</b><a href="#tutorial-a-small-shop-database">Tutorial: a small shop database</a><a href="#record-files">Record files</a><a href="#keys-and-logical-files">Keys and logical files</a><a href="#sql">SQL</a><a href="#decimal-places-locks-and-file-size">Decimal places, locks and file size</a><a href="#sql-statement-summary">SQL statement summary</a><a href="#data-queues">Data queues</a><a href="#work-with-data-queues">Work with data queues</a></nav><h2 id="tutorial-a-small-shop-database">Tutorial: a small shop database</h2>
 <p>Build a small product table, query it, change it, and back it up. Sign on as <code>STUDENT</code>.</p>
 <p><strong>1. Create a library and a table.</strong></p>
 <pre><code class="language-text">Open400i&gt; CRTLIB SHOP
@@ -118,7 +118,7 @@ the file is at most 65536 bytes, and <code>ADDRCD</code>, <code>CHGRCD</code>,
 <code>DLTRCD</code> and <code>RTVRCD</code> are Open400i commands, not IBM i ones. <code>make
 check-record-file</code> covers it.</p><h2 id="keys-and-logical-files">Keys and logical files</h2>
 <p>A record file with fields can have a <strong>key</strong> of up to 8 of its fields, each ascending or descending. The key is unique unless you say <code>UNIQUE(*NO)</code>. A <strong>logical file</strong> is another key over the same records: it holds no data of its own, and reading through it gives the physical file's records in its own key order.</p>
-<pre><code class="language-text">CRTPF library/file FIELDS(name:An|Sn|L|T|Z ...) [KEYFLD(field [*DESCEND] ...)] [UNIQUE(*YES|*NO)]
+<pre><code class="language-text">CRTPF library/file FIELDS(name:An|Sn|Sn.p|L|T|Z ...) [KEYFLD(field [*DESCEND] ...)] [UNIQUE(*YES|*NO)]
 CRTLF library/lf PFILE(library/file) KEYFLD(field [*DESCEND] ...) [UNIQUE(*YES|*NO)]
 DSPDBR library/file
 </code></pre>
@@ -162,7 +162,7 @@ Database files you can read:
 <li>SQL sees the same files: <code>CREATE TABLE ... PRIMARY KEY (...)</code> makes a keyed physical file, and <code>CREATE [UNIQUE] INDEX lib/ix ON lib/t (col [ASC|DESC], ...)</code> makes a logical file, as <code>CRTLF</code> does. <code>DROP INDEX lib/ix</code> removes it.</li>
 <li>COBOL (<code>ORGANIZATION INDEXED</code>) and RPG (<code>DCL-F ... KEYED</code>) programs read these files in key order, with partial keys: see <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/cobol.html#files-on-record-files">chapter 13</a> and <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/rpg.html#record-files-in-key-order">chapter 14</a>.</li>
 </ul>
-<p><strong>Limits.</strong> Up to 8 logical files per physical file, 64 KiB of records per file. A logical file takes all of the physical file's fields; there is no select/omit and no join. Key order is worked out on each read, not kept as a stored index.</p><h2 id="sql">SQL</h2>
+<p><strong>Limits.</strong> Up to 8 logical files per physical file, 128 KiB of records per file. A logical file takes all of the physical file's fields; there is no select/omit and no join. Key order is worked out on each read, not kept as a stored index.</p><h2 id="sql">SQL</h2>
 <p>The command <code>SQL statement</code> (also a script step) runs a
 small SQL subset over record files with fields (<code>kernel/sql.c</code>; <code>HELP SQL</code>
 lists the forms):</p>
@@ -190,7 +190,15 @@ views, indexes beyond the primary key or catalog; numbers are whole (no
 decimal places), a statement is one line of at most 191 characters (95 in
 a script step), results go to the console or job log only (no host
 variables, cursors or client protocol), and commitment control covers one
-table and no journal.</p><h2 id="sql-statement-summary">SQL statement summary</h2>
+table and no journal.</p><h2 id="decimal-places-locks-and-file-size">Decimal places, locks and file size</h2>
+<p><strong>Decimal places.</strong> A number field can have decimal places: <code>CRTPF SHOP/PRICES FIELDS(ITEM:A8 PRICE:S7.2)</code> makes <code>PRICE</code> 7 digits, 2 of them after the point. <code>ADDRCD SHOP/PRICES VALUES(BOLT 12.5)</code> stores 12.50 (<code>12</code> works too; more places than the field has are refused). <code>DSPFFD</code> shows the places, and <code>RTVRCD ... FIELD(PRICE)</code> in a script gives <code>12.50</code>. <code>DSPPFM</code> still shows the stored digits. In SQL the type is <code>DECIMAL(p,s)</code>, and decimal values work in <code>INSERT</code>, <code>UPDATE</code> arithmetic, <code>WHERE</code>, <code>SELECT</code> and <code>SUM</code>, <code>MIN</code>, <code>MAX</code>, <code>AVG</code>. An RPG program sees the field as <code>ZONED(7:2)</code>.</p>
+<pre><code class="language-text">Open400i&gt; CRTPF SHOP/PRICES FIELDS(ITEM:A8 PRICE:S7.2) KEYFLD(ITEM)
+Open400i&gt; ADDRCD SHOP/PRICES VALUES(BOLT 12.5)
+Open400i&gt; SQL UPDATE SHOP/PRICES SET PRICE = PRICE * 1.1 WHERE ITEM = 'BOLT'
+Open400i&gt; SQL SELECT * FROM SHOP/PRICES
+</code></pre>
+<p><strong>Record locks.</strong> A script job can hold a record while it works on it: <code>RTVRCD FILE(lib/file) ... LOCK(*YES) [WAIT(s)]</code> reads the record and locks it until the job changes it (<code>CHGRCD</code>), deletes it (<code>DLTRCD</code>), locks another record of the same file, releases it with <code>RLSRCD FILE(lib/file)</code>, or ends. Meanwhile another job's <code>CHGRCD</code> or <code>DLTRCD</code> of that record waits up to 10 seconds, and its <code>RTVRCD ... LOCK(*YES)</code> waits <code>WAIT(0-60)</code> seconds (10 if not given). If the record is still held, the step fails with <code>OPN0016</code>. SQL <code>UPDATE</code>/<code>DELETE</code>, <code>CLRPFM</code>, and record updates and deletes from programs do not wait: they are refused while another job holds a record they would change. A logical file shares the locks of its physical file. At most 16 records are locked at once. Locks live in memory, and programs do not take locks yet. The script steps are in <a target="_blank" rel="noreferrer" href="https://github.com/MikeWylde/Open400i/blob/HEAD/docs/jobs.html#script-language">Jobs and command scripts</a>.</p>
+<p><strong>File size.</strong> An object, and so a record file, can hold up to 128 KiB: about 900 records of 125 bytes. SQL handles up to 65536 rows. Each 16 KiB part uses one of the disk's 128 object places, and a save file still holds about 128 KiB at most.</p><h2 id="sql-statement-summary">SQL statement summary</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -201,7 +209,7 @@ table and no journal.</p><h2 id="sql-statement-summary">SQL statement summary</h
 <tbody>
 <tr>
 <td>Create</td>
-<td><code>CREATE TABLE lib/t (col type [PRIMARY KEY], ... [, PRIMARY KEY (cols)])</code> with types <code>CHAR(n)</code>, <code>INT</code>, <code>SMALLINT</code>, <code>DECIMAL(p)</code>, <code>DATE</code>, <code>TIME</code>, <code>TIMESTAMP</code></td>
+<td><code>CREATE TABLE lib/t (col type [PRIMARY KEY], ... [, PRIMARY KEY (cols)])</code> with types <code>CHAR(n)</code>, <code>INT</code>, <code>SMALLINT</code>, <code>DECIMAL(p)</code> or <code>DECIMAL(p,s)</code>, <code>DATE</code>, <code>TIME</code>, <code>TIMESTAMP</code></td>
 </tr>
 <tr>
 <td>Drop</td>
@@ -298,5 +306,5 @@ data queues, the key is part of the entry rather than a separate value.</p><h2 i
 <nav class="book-pager" aria-label="Chapters"><a class="prev" href="security.html">← 6. Profiles and security</a><a class="next" href="messages.html">8. Messages and display files →</a></nav>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.8.0 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.3 User Manual — <a href="../docs/about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="../docs/about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>

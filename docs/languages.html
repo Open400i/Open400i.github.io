@@ -49,6 +49,7 @@ Open400i&gt; CALL CUSTFILE</code></pre>
 Open400i&gt; CALL ORDERS
 Wrote orders.dat, status 00
 DISKETTE     x0010 =          $25.00</code></pre>
+<p>Run-time checks: <code>CRTBNDCBL PGM(name) SRCSTMF(file) DEBUG(*YES)</code> stops a program at a subscript out of range or bad numeric data, with the source line and the item.</p>
 <p>Screens: <code>CALL "O4SCREEN" USING BY CONTENT "DEMO/ORDSCR" BY CONTENT "ITEM" BY REFERENCE WS-ITEM ...</code> shows a display file with the values of the items named after its fields and puts what was typed back (examples/ordscr.cob). Not yet: the SCREEN SECTION. GnuCOBOL and GMP are not shipped with Open400i: <code>make cobol</code> downloads, checks and builds them, and <code>make check-cobol</code> runs the examples in QEMU. They keep their own licenses (GPL for the compiler, LGPL for the run-time library and GMP).</p>
 <h2 id="rpg">RPG: rpgc</h2>
 <p>rpgc is Open400i's own compiler for free-form RPG. It writes C, and occ compiles it with the RPG run-time library.</p>
@@ -80,5 +81,5 @@ dsply 'Order 4: ' + %trim(cust) + ' ' + %char(amount);</code></pre>
 <p><a class="text-link" href="architecture.html">Next: System architecture →</a></p>
 </main>
 </div>
-<footer class="doc-footer"><span>Open400i 0.8.0 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
+<footer class="doc-footer"><span>Open400i 0.8.3 — open source under the <a href="about.html#license">MIT License</a>. Not affiliated with IBM, contains no IBM code, not compatible with IBM i.</span><a class="coffee-link donate-link" href="about.html#support">♥ Support this project and donate</a><a href="../index.html">← Back to home</a></footer>
 </body></html>
